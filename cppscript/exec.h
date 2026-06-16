@@ -10,6 +10,14 @@
 
 #define STR(text) #text
 
+#ifndef EXEC_VERSION
+#define EXEC_VERSION "1.0.0"
+#endif //EXEC_VERSION
+
+#ifndef EXEC_NAME
+#define EXEC_NAME "cppscript-exec"
+#endif //EXEC_NAME
+
 class Exec
 {
     friend class argument_error;
@@ -108,6 +116,9 @@ public:
 
     static Init Init();
 
+    static const char* Version() noexcept;
+
+    static const char* LibName() noexcept;
 
     Exec(Exec&& exec) = delete;
 

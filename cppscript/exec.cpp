@@ -17,10 +17,6 @@ Exec::Init::Init(const Init& init) = default;
 
 Exec::Init::Init() = default;
 
-bool Exec::Init::is_executable() { return !file_.empty() && argv_[0] != nullptr; }
-
-class Exec::Init Exec::Init() { return { }; }
-
 class Exec::Init& Exec::Init::file(std::string file)
 {
     file_ = std::move(file);
@@ -76,6 +72,8 @@ class Exec::Init& Exec::Init::capture_stderr(bool capture_stderr = true)
     capture_stderr_ = capture_stderr;
     return *this;
 }
+
+bool Exec::Init::is_executable() { return !file_.empty() && argv_[0] != nullptr; }
 
 Exec::Result Exec::Init::exec()
 {
@@ -150,6 +148,13 @@ bool Exec::Result::was_exec_successful() const { return exit_signal_ >= 0; }
 int Exec::Result::get_stdout() const { return stdout_fd_; }
 
 int Exec::Result::get_stderr() const { return stderr_fd_; }
+
+
+class Exec::Init Exec::Init() { return { }; }
+
+const char* Exec::Version() noexcept { return EXEC_VERSION; }
+
+const char* Exec::LibName() noexcept { return EXEC_NAME; }
 
 
 
