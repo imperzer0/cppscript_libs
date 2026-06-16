@@ -3,6 +3,8 @@ project(cppscript_exec)
 
 set(CMAKE_CXX_STANDARD 26)
 
+include_directories(./include/)
+
 add_library(cppscript_exec SHARED
-        cppscript/exec.cpp cppscript/io_utils.cpp)
+        sources/exec.cpp sources/io_utils.cpp)
 
