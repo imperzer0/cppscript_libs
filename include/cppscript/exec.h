@@ -11,7 +11,7 @@
 #define STR(text) #text
 
 #ifndef EXEC_VERSION
-#define EXEC_VERSION "1.0.0"
+#define EXEC_VERSION "1.0.1"
 #endif //EXEC_VERSION
 
 #ifndef EXEC_NAME
@@ -68,10 +68,10 @@ class Exec
         Init& pass_input(const std::string& str);
 
         // Should stdout be printed to the console?
-        Init& capture_stdout(bool capture_stdout);
+        Init& capture_stdout(bool capture_stdout = true);
 
         // Should stderr be printed to the console?
-        Init& capture_stderr(bool capture_stderr);
+        Init& capture_stderr(bool capture_stderr = true);
 
         // Run the program and capture stdout/stderr if configured
         Result exec();

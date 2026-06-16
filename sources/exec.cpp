@@ -61,13 +61,13 @@ class Exec::Init& Exec::Init::pass_input(const std::string& str)
     return *this;
 }
 
-class Exec::Init& Exec::Init::capture_stdout(bool capture_stdout = true)
+class Exec::Init& Exec::Init::capture_stdout(bool capture_stdout)
 {
     capture_stdout_ = capture_stdout;
     return *this;
 }
 
-class Exec::Init& Exec::Init::capture_stderr(bool capture_stderr = true)
+class Exec::Init& Exec::Init::capture_stderr(bool capture_stderr)
 {
     capture_stderr_ = capture_stderr;
     return *this;
