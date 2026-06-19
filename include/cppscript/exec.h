@@ -30,21 +30,33 @@ class Exec
         friend class argument_error;
         friend class Exec;
 
+        // Empty by default but has to be set later
+        // otherwise exec() will throw an exception
         std::string file_ = { };
+
+        // argv_[0] has to be set otherwise exec() will throw an exception
         std::vector<char*> argv_ = {nullptr};
+
         std::vector<char*> envp_ = {nullptr};
+
+        // A unix file descriptor to a readable object
         int stdin_fd_ = -1;
 
-        bool capture_stdout_ = false;
-        bool capture_stderr_ = false;
+        bool capture_stdout_ = false; // Don't by default
+        bool capture_stderr_ = false; // Don't by default
 
-        bool is_executable();
+        // Checks whether the current instance is runnable
+        bool is_runnable();
 
+        // Keep this constructor private
+        // We use a strategy pattern to initialize this object
         Init();
 
     public:
+        // Move
         Init(Init&& init) noexcept;
 
+        // Copy
         Init(const Init& init);
 
         // Set path of the executable
@@ -67,16 +79,17 @@ class Exec
         // An input to pass to the child process
         Init& pass_input(const std::string& str);
 
-        // Should stdout be printed to the console?
+        // Should stdout be captured?
         Init& capture_stdout(bool capture_stdout = true);
 
-        // Should stderr be printed to the console?
+        // Should stderr be captured?
         Init& capture_stderr(bool capture_stderr = true);
 
         // Run the program and capture stdout/stderr if configured
         Result exec();
     };
 
+    // A result of exec()
     class Result
     {
         friend class Exec;
@@ -88,11 +101,15 @@ class Exec
         int exit_signal_ = -1;
         pid_t child_pid_ = -1;
 
+        // Keep this constructor private
+        // This object is to be initialized only by Init::exec() function
         Result();
 
     public:
+        // Move
         Result(Result&& result) noexcept;
 
+        // Copy
         Result(const Result& result) = delete;
 
         // Wait for the child process to exit
@@ -112,17 +129,19 @@ class Exec
     };
 
 public:
+    // This class is not to be initialized
+
     Exec() = delete;
+
+    Exec(Exec&&) = delete;
+
+    Exec(const Exec&) = delete;
 
     static Init Init();
 
     static const char* Version() noexcept;
 
     static const char* LibName() noexcept;
-
-    Exec(Exec&& exec) = delete;
-
-    Exec(const Exec&) = delete;
 };
 
 class argument_error : public std::runtime_error

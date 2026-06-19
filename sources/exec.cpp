@@ -73,11 +73,11 @@ class Exec::Init& Exec::Init::capture_stderr(bool capture_stderr)
     return *this;
 }
 
-bool Exec::Init::is_executable() { return !file_.empty() && argv_[0] != nullptr; }
+bool Exec::Init::is_runnable() { return !file_.empty() && argv_[0] != nullptr; }
 
 Exec::Result Exec::Init::exec()
 {
-    if (!is_executable())
+    if (!is_runnable())
         throw argument_error(STR(Exec), this);
 
     int stdout_pipe[2]{-1, -1}, stderr_pipe[2]{-1, -1};
