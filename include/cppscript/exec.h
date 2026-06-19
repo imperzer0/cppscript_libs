@@ -11,7 +11,7 @@
 #define STR(text) #text
 
 #ifndef EXEC_VERSION
-#define EXEC_VERSION "1.0.1"
+#define EXEC_VERSION "1.0.2"
 #endif //EXEC_VERSION
 
 #ifndef EXEC_NAME

@@ -114,6 +114,9 @@ Exec::Result Exec::Init::exec()
         return std::move(result);
     }
 
+    // Close stdin for the parent process
+    close(stdin_fd_);
+
     // Close input sides to enable reading
     close(stdout_pipe[1]);
     close(stderr_pipe[1]);
