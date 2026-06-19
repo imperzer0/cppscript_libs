@@ -127,7 +127,7 @@ Exec::Result Exec::Init::exec()
     return std::move(result);
 }
 
-Exec::Result::Result() = default;
+Exec::Result::Result() noexcept = default;
 
 Exec::Result::Result(Result&& result) noexcept = default;
 
@@ -139,14 +139,14 @@ bool Exec::Result::wait()
     if (waited_pid < 0)
         return false;
 
-    exit_signal_ = WTERMSIG(status);
+    exit_code_ = WEXITSTATUS(status);
 
     return true;
 }
 
-int Exec::Result::exit_signal() const { return exit_signal_; }
+int Exec::Result::exit_code() const { return exit_code_; }
 
-bool Exec::Result::was_exec_successful() const { return exit_signal_ >= 0; }
+bool Exec::Result::was_exec_successful() const { return exit_code_ >= 0; }
 
 int Exec::Result::get_stdout() const { return stdout_fd_; }
 

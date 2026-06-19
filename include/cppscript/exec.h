@@ -11,7 +11,7 @@
 #define STR(text) #text
 
 #ifndef EXEC_VERSION
-#define EXEC_VERSION "1.0.2"
+#define EXEC_VERSION "1.1.0"
 #endif //EXEC_VERSION
 
 #ifndef EXEC_NAME
@@ -98,12 +98,12 @@ class Exec
         int stdout_fd_ = -1;
         int stderr_fd_ = -1;
 
-        int exit_signal_ = -1;
+        int exit_code_ = -1;
         pid_t child_pid_ = -1;
 
         // Keep this constructor private
         // This object is to be initialized only by Init::exec() function
-        Result();
+        Result() noexcept;
 
     public:
         // Move
@@ -116,7 +116,7 @@ class Exec
         bool wait();
 
         // Exit Signal
-        int exit_signal() const;
+        int exit_code() const;
 
         // Returns true if execvpe was successful
         bool was_exec_successful() const;
