@@ -131,22 +131,13 @@ Exec::Result::Result() noexcept = default;
 
 Exec::Result::Result(Result&& result) noexcept = default;
 
-bool Exec::Result::wait()
-{
-    int status;
-    pid_t waited_pid = waitpid(child_pid_, &status, 0);
+bool Exec::Result::wait() { return waitpid(child_pid_, &status_, 0) > 0; }
 
-    if (waited_pid < 0)
-        return false;
+int Exec::Result::exit_code() const { return WEXITSTATUS(status_); }
 
-    exit_code_ = WEXITSTATUS(status);
+int Exec::Result::termination_signal() const { return WSTOPSIG(status_); }
 
-    return true;
-}
-
-int Exec::Result::exit_code() const { return exit_code_; }
-
-bool Exec::Result::was_exec_successful() const { return exit_code_ >= 0; }
+bool Exec::Result::was_exec_successful() const { return WIFEXITED(status_); }
 
 int Exec::Result::get_stdout() const { return stdout_fd_; }
 

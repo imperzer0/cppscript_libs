@@ -11,7 +11,7 @@
 #define STR(text) #text
 
 #ifndef EXEC_VERSION
-#define EXEC_VERSION "1.1.0"
+#define EXEC_VERSION "1.1.1"
 #endif //EXEC_VERSION
 
 #ifndef EXEC_NAME
@@ -98,7 +98,7 @@ class Exec
         int stdout_fd_ = -1;
         int stderr_fd_ = -1;
 
-        int exit_code_ = -1;
+        int status_ = 0;
         pid_t child_pid_ = -1;
 
         // Keep this constructor private
@@ -115,8 +115,11 @@ class Exec
         // Wait for the child process to exit
         bool wait();
 
-        // Exit Signal
+        // Exit Code
         int exit_code() const;
+
+        // Termination Signal
+        int termination_signal() const;
 
         // Returns true if execvpe was successful
         bool was_exec_successful() const;
