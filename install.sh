@@ -13,5 +13,5 @@ fi
 
 sudo cp -fv "${SOURCEDIR}"/cmake-build-release/lib*.so /usr/local/lib/ || exit 2;
 
-sudo cp -rfv "${SOURCEDIR}/include/" "/usr/local/include/" || exit 3;
+sudo cp -rfv "${SOURCEDIR}/include/" "/usr/local/" || exit 3;
 
