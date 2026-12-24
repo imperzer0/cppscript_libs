@@ -1,10 +1,17 @@
 cmake_minimum_required(VERSION 4.2)
-project(cppscript_exec)
+project(cppscript_libs)
 
 set(CMAKE_CXX_STANDARD 26)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-include_directories(./include/)
+target_include_directories(cppscript_libs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include/)
 
-add_library(cppscript_exec SHARED
-        sources/exec.cpp sources/io_utils.cpp)
+add_library(cppscript_libs SHARED
+        sources/Exec.cpp
+        sources/IOUtils.cpp)
 
+option(BUILD_TESTS "Checks the build with predefined tests." ON)
+if(BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
+endif()
