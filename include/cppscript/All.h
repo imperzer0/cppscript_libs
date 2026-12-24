@@ -1,3 +1,5 @@
+#pragma once
+
+#include "Exec.h"
+#include "IOUtils.h"
 #include "Log.h"
-#include "exec.h"
-#include "io_utils.h"
