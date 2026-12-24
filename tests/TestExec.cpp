@@ -1,0 +1,40 @@
+#include <iostream>
+#include <cppscript/Exec.h>
+#include <cppscript/IOUtils.h>
+
+int main()
+{
+    std::cout << "Using " << Exec::LibName() << " v" << Exec::Version() << std::endl;
+
+    std::cout << std::endl;
+    std::cout << std::endl;
+    std::cout << "Running subprocess..." << std::endl;
+
+    std::vector<char*> argv = {"/bin/bash", "-c", "cat", nullptr};
+    try
+    {
+        auto process = Exec::Init()
+                       .file("bash")
+                       .argv(std::move(argv))
+                       .capture_stdout()
+                       .pass_input("it just prints out")
+                       .exec();
+
+        auto out = process.get_stdout();
+        ioutils::read_all(out, [](const char* data, ssize_t size)
+        {
+            std::cout.write(data, size);
+        });
+
+        process.wait();
+        std::cout << "\nProcess exited with exit code " << process.exit_code() << std::endl;
+        std::cout << "\nProcess terminated with signal " << process.termination_signal() << std::endl;
+
+        return 0;
+    }
+    catch (std::runtime_error& e)
+    {
+        std::cerr << e.what() << std::endl;
+        return -1;
+    }
+}
