@@ -35,6 +35,12 @@ class Exec::Init& Exec::Init::environment(std::vector<std::string> env)
     return *this;
 }
 
+class Exec::Init& Exec::Init::environment(char** env)
+{
+    env_c = env;
+    return *this;
+}
+
 class Exec::Init& Exec::Init::pass_input(int stdin_fd)
 {
     stdin_fd_ = stdin_fd;
@@ -116,11 +122,14 @@ Exec::Result Exec::Init::exec()
         argv.push_back(nullptr);
 
         std::vector<char*> envp;
-        for (auto& e : env_)
-            envp.push_back(e.data());
-        envp.push_back(nullptr);
+        if (env_c == nullptr)
+        {
+            for (auto& e : env_)
+                envp.push_back(e.data());
+            envp.push_back(nullptr);
+        }
 
-        execvpe(file_.c_str(), argv.data(), envp.data());
+        execvpe(file_.c_str(), argv.data(), env_c == nullptr ? envp.data() : env_c);
 
         return std::move(result);
     }

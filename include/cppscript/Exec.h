@@ -34,10 +34,10 @@ class Exec
         // otherwise exec() will throw an exception
         std::string file_ = { };
 
-        // argv_[0] has to be set otherwise exec() will throw an exception
         std::vector<std::string> args_ = { };
 
         std::vector<std::string> env_ = { };
+        char** env_c = nullptr;
 
         // A unix file descriptor to a readable object
         int stdin_fd_ = -1;
@@ -63,12 +63,12 @@ class Exec
         Init& file(std::string file);
 
         // Set command line arguments
-        // [!] Must end with a NULL element
         Init& arguments(std::vector<std::string> args);
 
         // Set environment variables
-        // [!] Must end with a NULL element
         Init& environment(std::vector<std::string> env);
+        // Set environment variables
+        Init& environment(char** env);
 
         // An input to pass to the child process
         Init& pass_input(int stdin_fd);
