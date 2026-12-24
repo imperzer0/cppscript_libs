@@ -10,7 +10,7 @@
 
 
 Exec::Init::Init(Init&& init) noexcept :
-    file_{std::move(init.file_)}, argv_{std::move(init.argv_)}, envp_{std::move(init.envp_)},
+    file_{std::move(init.file_)}, args_{std::move(init.args_)}, env_{std::move(init.env_)},
     stdin_fd_{init.stdin_fd_}, capture_stdout_{init.capture_stdout_}, capture_stderr_{init.capture_stderr_} { }
 
 Exec::Init::Init(const Init& init) = default;
@@ -23,15 +23,15 @@ class Exec::Init& Exec::Init::file(std::string file)
     return *this;
 }
 
-class Exec::Init& Exec::Init::argv(std::vector<char*> argv)
+class Exec::Init& Exec::Init::arguments(std::vector<std::string> args)
 {
-    argv_ = std::move(argv);
+    args_ = std::move(args);
     return *this;
 }
 
-class Exec::Init& Exec::Init::envp(std::vector<char*> envp)
+class Exec::Init& Exec::Init::environment(std::vector<std::string> env)
 {
-    argv_ = std::move(envp);
+    env_ = std::move(env);
     return *this;
 }
 
@@ -73,7 +73,7 @@ class Exec::Init& Exec::Init::capture_stderr(bool capture_stderr)
     return *this;
 }
 
-bool Exec::Init::is_runnable() { return !file_.empty() && argv_[0] != nullptr; }
+bool Exec::Init::is_runnable() const { return !file_.empty(); }
 
 Exec::Result Exec::Init::exec()
 {
@@ -109,7 +109,18 @@ Exec::Result Exec::Init::exec()
         if (stderr_pipe[1] >= 0) // Check if open
             dup2(stderr_pipe[1], STDERR_FILENO);
 
-        execvpe(file_.c_str(), argv_.data(), envp_.data());
+        std::vector<char*> argv;
+        argv.push_back(file_.data());
+        for (auto& a : args_)
+            argv.push_back(a.data());
+        argv.push_back(nullptr);
+
+        std::vector<char*> envp;
+        for (auto& e : env_)
+            envp.push_back(e.data());
+        envp.push_back(nullptr);
+
+        execvpe(file_.c_str(), argv.data(), envp.data());
 
         return std::move(result);
     }
@@ -162,26 +173,13 @@ const char* argument_error::what() const noexcept
     (*err += class_name_) += "{ [REQUIRED] file:\"";
     (*err += instance_->file_) += "\", argv[]{ ";
 
-    int i = 0;
-    for (auto& arg : instance_->argv_)
-    {
-        if (i == 0)
-            *err += "[NON NULL] ";
-        if (arg != nullptr)
-            ((*err += "\"") += arg) += "\", ";
-        else
-            (*err += "NULL ");
-        ++i;
-    }
+    for (int i = 0; auto& arg : instance_->args_)
+        ((*err += "\"") += arg) += ++i < instance_->args_.size() ? "\", " : "\"";
     *err += "}, envp[]{ ";
-    for (auto& env : instance_->envp_)
-    {
-        if (env != nullptr)
-            ((*err += "\"") += env) += "\", ";
-        else
-            (*err += "NULL ");
-    }
+    for (int i = 0; auto& env : instance_->env_)
+        ((*err += "\"") += env) += ++i < instance_->env_.size() ? "\", " : "\"";
     *err += "}, ";
+
     ((*err += "stdin_pipe:") += std::to_string(instance_->stdin_fd_)) += ", ";
     ((*err += "print_stdout:") += instance_->capture_stdout_ ? "on" : "off") += ", ";
     (*err += "print_stderr:") += instance_->capture_stdout_ ? "on" : "off";

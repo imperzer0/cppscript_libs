@@ -10,17 +10,16 @@ int main()
     std::cout << std::endl;
     std::cout << "Running subprocess..." << std::endl;
 
-    std::vector<char*> argv = {"/bin/bash", "-c", "cat", nullptr};
     try
     {
         auto process = Exec::Init()
                        .file("bash")
-                       .argv(std::move(argv))
+                       .arguments({"-c", "cat"})
                        .capture_stdout()
                        .pass_input("it just prints out")
                        .exec();
 
-        auto out = process.get_stdout();
+        const auto out = process.get_stdout();
         ioutils::read_all(out, [](const char* data, ssize_t size)
         {
             std::cout.write(data, size);

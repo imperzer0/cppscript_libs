@@ -35,9 +35,9 @@ class Exec
         std::string file_ = { };
 
         // argv_[0] has to be set otherwise exec() will throw an exception
-        std::vector<char*> argv_ = {nullptr};
+        std::vector<std::string> args_ = { };
 
-        std::vector<char*> envp_ = {nullptr};
+        std::vector<std::string> env_ = { };
 
         // A unix file descriptor to a readable object
         int stdin_fd_ = -1;
@@ -46,7 +46,7 @@ class Exec
         bool capture_stderr_ = false; // Don't by default
 
         // Checks whether the current instance is runnable
-        bool is_runnable();
+        bool is_runnable() const;
 
         // Keep this constructor private
         // We use a strategy pattern to initialize this object
@@ -64,11 +64,11 @@ class Exec
 
         // Set command line arguments
         // [!] Must end with a NULL element
-        Init& argv(std::vector<char*> argv);
+        Init& arguments(std::vector<std::string> args);
 
         // Set environment variables
         // [!] Must end with a NULL element
-        Init& envp(std::vector<char*> envp);
+        Init& environment(std::vector<std::string> env);
 
         // An input to pass to the child process
         Init& pass_input(int stdin_fd);
