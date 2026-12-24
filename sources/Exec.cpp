@@ -2,7 +2,7 @@
 // Created by jim on 15 Jun 2026.
 //
 
-#include "cppscript/exec.h"
+#include "cppscript/Exec.h"
 
 #include <unistd.h>
 #include <wait.h>

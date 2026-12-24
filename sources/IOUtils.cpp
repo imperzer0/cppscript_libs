@@ -2,7 +2,7 @@
 // Created by jim on 16 Jun 2026.
 //
 
-#include "cppscript/io_utils.h"
+#include "cppscript/IOUtils.h"
 
 #include <unistd.h>
 #include <linux/limits.h>
