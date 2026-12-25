@@ -1,9 +1,5 @@
-//
-// Created by jim on 15 Jun 2026.
-//
-
-#ifndef CPPSCRIPT_EXEC_EXEC_H
-#define CPPSCRIPT_EXEC_EXEC_H
+#ifndef CPPSCRIPT_EXEC_H
+#define CPPSCRIPT_EXEC_H
 #include <string>
 #include <vector>
 #include <pstl/glue_execution_defs.h>
@@ -160,4 +156,4 @@ public:
 
 
 
-#endif //CPPSCRIPT_EXEC_EXEC_H
+#endif //CPPSCRIPT_EXEC_H

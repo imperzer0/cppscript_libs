@@ -1,9 +1,5 @@
-//
-// Created by jim on 16 Jun 2026.
-//
-
-#ifndef CPPSCRIPT_EXEC_IO_UTILS_H
-#define CPPSCRIPT_EXEC_IO_UTILS_H
+#ifndef CPPSCRIPT_IO_UTILS_H
+#define CPPSCRIPT_IO_UTILS_H
 #include <functional>
 
 
@@ -16,4 +12,4 @@ namespace ioutils
 
 
 
-#endif //CPPSCRIPT_EXEC_IO_UTILS_H
+#endif //CPPSCRIPT_IO_UTILS_H
