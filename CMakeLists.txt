@@ -8,7 +8,8 @@ add_library(cppscript_libs SHARED
         sources/Exec.cpp
         sources/IOUtils.cpp
         sources/Args.cpp
-        sources/Manifest.cpp)
+        sources/Manifest.cpp
+        sources/Log.cpp)
 
 target_include_directories(cppscript_libs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include/)
 

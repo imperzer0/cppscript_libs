@@ -1,8 +1,9 @@
-add_executable(TestLog TestLog.cpp)
-add_executable(TestExec TestExec.cpp)
-add_executable(TestArgs TestArgs.cpp)
+add_executable(TestLog TestLog.cpp Test-Duplicates.cpp)
+add_executable(TestExec TestExec.cpp Test-Duplicates.cpp)
+add_executable(TestArgs TestArgs.cpp Test-Duplicates.cpp)
 
 # Links directly to the SHARED target built by CMake
+target_link_libraries(TestLog PRIVATE cppscript_libs)
 target_link_libraries(TestExec PRIVATE cppscript_libs)
 target_link_libraries(TestArgs PRIVATE cppscript_libs)
 
