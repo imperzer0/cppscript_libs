@@ -6,8 +6,8 @@
 
 int main()
 {
-    std::cout << "Library Name: \"" << cppscript::LibName() << "\"\n";
-    std::cout << "Library Version: (" << cppscript::LibVersion() << ")\n";
+    std::cout << "Library Name: \"" << cs::LibName() << "\"\n";
+    std::cout << "Library Version: (" << cs::LibVersion() << ")\n";
     std::cout << std::endl;
     std::cout << "Running subprocess..." << std::endl;
 

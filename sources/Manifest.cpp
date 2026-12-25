@@ -10,7 +10,7 @@
 #define CPPSCRIPT_NAME "cppscript_libs"
 #endif //CPPSCRIPT_NAME
 
-namespace cppscript
+namespace cs
 {
     extern "C" __attribute__((visibility("default"))) const char* LibName() noexcept { return CPPSCRIPT_NAME; }
     extern "C" __attribute__((visibility("default"))) const char* LibVersion() noexcept { return CPPSCRIPT_VERSION; }

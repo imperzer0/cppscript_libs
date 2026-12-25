@@ -5,7 +5,7 @@
 #ifndef CPPSCRIPT_LIBS_MANIFEST_H
 #define CPPSCRIPT_LIBS_MANIFEST_H
 
-namespace cppscript
+namespace cs
 {
     extern "C" const char* LibName() noexcept;
     extern "C" const char* LibVersion() noexcept;

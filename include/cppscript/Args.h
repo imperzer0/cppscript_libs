@@ -7,7 +7,7 @@
 
 #include "Args.h"
 
-namespace cppscript
+namespace cs
 {
     class Argument
     {

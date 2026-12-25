@@ -4,7 +4,7 @@
 
 #include <cppscript/Args.h>
 
-namespace cppscript
+namespace cs
 {
     Arguments::Arguments(
             Argument filename,

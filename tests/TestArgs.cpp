@@ -12,7 +12,7 @@
 #include <vector>
 
 
-using namespace cppscript;
+using namespace cs;
 
 // Helper to invoke Arguments::parse with a clean initializer list
 static Arguments run_parse(const std::vector<std::string>& raw_args, Settings settings = { })

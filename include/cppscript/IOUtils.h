@@ -3,7 +3,7 @@
 #include <functional>
 
 
-namespace ioutils
+namespace cs
 {
     // Reads entire contents of the FILE* stream
     // Returns true if successful and false otherwise
