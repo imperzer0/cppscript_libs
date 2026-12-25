@@ -6,7 +6,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_library(cppscript_libs SHARED
         sources/Exec.cpp
-        sources/IOUtils.cpp)
+        sources/IOUtils.cpp
+        sources/Args.cpp
+        sources/Manifest.cpp)
 
 target_include_directories(cppscript_libs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include/)
 
