@@ -166,10 +166,6 @@ int Exec::Result::get_stderr() const { return stderr_fd_; }
 
 class Exec::Init Exec::Init() { return { }; }
 
-const char* Exec::Version() noexcept { return EXEC_VERSION; }
-
-const char* Exec::LibName() noexcept { return EXEC_NAME; }
-
 
 
 argument_error::argument_error(std::string class_name, const class Exec::Init* instance) :

@@ -6,14 +6,6 @@
 
 #define STR(text) #text
 
-#ifndef EXEC_VERSION
-#define EXEC_VERSION "1.1.2"
-#endif //EXEC_VERSION
-
-#ifndef EXEC_NAME
-#define EXEC_NAME "cppscript-exec"
-#endif //EXEC_NAME
-
 class Exec
 {
     friend class argument_error;
@@ -137,10 +129,6 @@ public:
     Exec(const Exec&) = delete;
 
     static Init Init();
-
-    static const char* Version() noexcept;
-
-    static const char* LibName() noexcept;
 };
 
 class argument_error : public std::runtime_error

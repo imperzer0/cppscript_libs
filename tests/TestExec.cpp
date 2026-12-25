@@ -1,12 +1,13 @@
 #include <iostream>
 #include <cppscript/Exec.h>
 #include <cppscript/IOUtils.h>
+#include <cppscript/Manifest.h>
+
 
 int main()
 {
-    std::cout << "Using " << Exec::LibName() << " v" << Exec::Version() << std::endl;
-
-    std::cout << std::endl;
+    std::cout << "Library Name: \"" << cppscript::LibName() << "\"\n";
+    std::cout << "Library Version: (" << cppscript::LibVersion() << ")\n";
     std::cout << std::endl;
     std::cout << "Running subprocess..." << std::endl;
 
