@@ -9,7 +9,8 @@ add_library(cppscript_libs SHARED
         sources/IOUtils.cpp
         sources/Args.cpp
         sources/Manifest.cpp
-        sources/Log.cpp)
+        sources/Log.cpp
+        sources/Env.cpp)
 
 target_include_directories(cppscript_libs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include/)
 
