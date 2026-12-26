@@ -6,12 +6,16 @@ SOURCEDIR="$(dirname "$0")"
 
 cd "$SOURCEDIR"
 
-if [[ ! -d "${SOURCEDIR}/cmake-build-release/" ]]; then
-  echo "${SOURCEDIR}/cmake-build-release/ does not exist." >&2
+cmake -B cmake-build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON
+cmake --build cmake-build --config Release -j
+ctest --test-dir cmake-build -C Release --output-on-failure
+
+if [[ ! -d "${SOURCEDIR}/cmake-build/" ]]; then
+  echo "${SOURCEDIR}/cmake-build/ does not exist." >&2
   exit 1
 fi
 
-sudo cp -fv "${SOURCEDIR}"/cmake-build-release/lib*.so /usr/local/lib/ || exit 2;
+sudo cp -fv "${SOURCEDIR}"/cmake-build/lib*.so /usr/local/lib/ || exit 2;
 
 for dir in "${SOURCEDIR}"/include/*; do
   dir="$(basename "$dir")"
