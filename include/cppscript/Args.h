@@ -13,8 +13,12 @@ namespace cs
     {
         friend class Arguments;
 
+    public:
+        typedef enum : int { STRING = 0, POSITIONAL, KEY, VALUE } Type;
+
+    private:
         // Argument type
-        enum : int { STRING = 0, POSITIONAL, KEY, VALUE } type_ = { };
+        Type type_ = { };
 
         // String value
         std::vector<std::string> values_ = { };
@@ -22,6 +26,7 @@ namespace cs
         Argument(decltype(values_) values, decltype(type_) type);
 
     public:
+
         Argument() = default;
 
         Argument(std::string value);
@@ -48,7 +53,7 @@ namespace cs
         [[nodiscard]] bool empty() const;
 
         // Amount of arguments
-        [[nodiscard]] size_t size() const;
+        [[nodiscard]] size_t count() const;
 
         // Argument type
         [[nodiscard]] decltype(type_) type() const;
@@ -127,10 +132,10 @@ namespace cs
         explicit operator bool() const;
 
         // Return key-value argument's value
-        decltype(key_value_)::mapped_type operator[](const Argument& key) const;
+        const decltype(key_value_)::mapped_type& operator[](const decltype(key_value_)::key_type& key) const;
 
         // Returns a positional argument
-        decltype(positional_)::const_reference operator[](int pos) const;
+        decltype(positional_)::const_reference operator[](decltype(positional_)::size_type pos) const;
 
         // Application Filename ( argv[0] )
         const decltype(filename_)& filename();

@@ -81,9 +81,15 @@ namespace cs
 
     Arguments::operator bool() const { return Error.empty(); }
 
-    decltype(Arguments::key_value_)::mapped_type Arguments::operator[](const Argument& key) const { return key_value_.at(key); }
+    const decltype(Arguments::key_value_)::mapped_type& Arguments::operator[](const decltype(key_value_)::key_type& key) const
+    {
+        return key_value_.at(key);
+    }
 
-    decltype(Arguments::positional_)::const_reference Arguments::operator[](int pos) const { return positional_.at(pos); }
+    decltype(Arguments::positional_)::const_reference Arguments::operator[](decltype(positional_)::size_type pos) const
+    {
+        return positional_.at(pos);
+    }
 
     const decltype(Arguments::filename_)& Arguments::filename() { return filename_; }
 
@@ -102,21 +108,24 @@ namespace cs
 
     Argument::Argument(const char* value) : type_{STRING}, values_{value} { }
 
-    bool Argument::operator<(const Argument& other) const { return this->values_ < other.values_; }
+    bool Argument::operator<(const Argument& other) const { return values_ < other.values_; }
 
     Argument::operator bool() const { return !values_.empty(); }
 
     Argument::operator std::string() const
     {
         std::string result;
-        for (int i = 0; i < values_.size();)
-            (result += values_[i]) += ++i == values_.size() ? "" : " ";
+        for (size_t i = 0; i < values_.size();)
+        {
+            result += values_[i];
+            result += ++i == values_.size() ? "" : " ";
+        }
         return std::move(result);
     }
 
     bool Argument::empty() const { return values_.empty(); }
 
-    size_t Argument::size() const { return values_.size(); }
+    size_t Argument::count() const { return values_.size(); }
 
     decltype(Argument::type_) Argument::type() const { return type_; }
 

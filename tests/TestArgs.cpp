@@ -15,15 +15,13 @@
 using namespace cs;
 
 // Helper to invoke Arguments::parse with a clean initializer list
-static Arguments run_parse(const std::vector<std::string>& raw_args, Settings settings = { })
+static Arguments run_parse(const std::vector<std::string>& raw_args, const Settings& settings = { })
 {
     std::vector<char*> argv;
     argv.reserve(raw_args.size());
     for (const auto& s : raw_args)
-    {
         argv.push_back(const_cast<char*>(s.c_str()));
-    }
-    return Arguments::Parse(static_cast<int>(argv.size()), argv.data(), std::move(settings));
+    return std::move(Arguments::Parse(static_cast<int>(argv.size()), argv.data(), settings));
 }
 
 
@@ -77,7 +75,7 @@ void test_program_name_only()
 {
     auto args = run_parse({"./cppscript"});
     assert(args);
-    assert(args.filename() == "./cppscript");
+    assert(std::string(args.filename()) == "./cppscript");
     assert(args.key_value().size() == 0);
     assert(args.positional().size() == 0);
     PRINT_SUCCESS;
@@ -120,14 +118,14 @@ void test_key_value_and_repeated_keys()
     // Single value key
     Argument out = args["-o"];
     assert(out);
-    assert(out.size() == 1);
+    assert(out.count() == 1);
     assert(out.first() == "out.bin");
     assert(out.type() == Argument::VALUE);
 
     // Repeated key stored as list
     Argument tags = args["--tag"];
     assert(tags);
-    assert(tags.size() == 3);
+    assert(tags.count() == 3);
     assert(tags.first() == "alpha");
     assert(tags.last() == "gamma");
 
@@ -154,7 +152,7 @@ void test_valueless_flags_mid_and_trailing()
     Argument verbose = args["--verbose"];
     assert(verbose.empty());
     assert(!verbose); // operator bool() checks !values_.empty()
-    assert(verbose.size() == 0);
+    assert(verbose.count() == 0);
 
     // Valued flag in between
     assert(args["-o"].first() == "app.exe");
@@ -162,7 +160,7 @@ void test_valueless_flags_mid_and_trailing()
     // Trailing valueless flag (--dry-run at the very end)
     Argument dry_run = args["--dry-run"];
     assert(dry_run.empty());
-    assert(dry_run.size() == 0);
+    assert(dry_run.count() == 0);
     PRINT_SUCCESS;
 }
 
@@ -185,15 +183,15 @@ void test_mixed_arguments_and_mutation()
     assert(args[1].first() == "output.txt");
 
     Argument inc = args["--include"];
-    assert(inc.size() == 2);
+    assert(inc.count() == 2);
 
     // Test append and remove_last on returned copy
     inc.append(Argument("/local/include"));
-    assert(inc.size() == 3);
+    assert(inc.count() == 3);
     assert(inc.last() == "/local/include");
 
     inc.remove_last();
-    assert(inc.size() == 2);
+    assert(inc.count() == 2);
     assert(inc.last() == "/opt/include");
     PRINT_SUCCESS;
 }
@@ -268,11 +266,10 @@ void test_explicit_greedy_list()
     assert(args.positional().empty());
 
     Argument files = args["--files"];
-    assert(files.size() == 4);
+    assert(files.count() == 4);
     assert(files.first() == "a.cpp");
     assert(files.last() == "d.cpp");
     assert(std::string(files) == "a.cpp b.cpp c.cpp d.cpp");
-    assert(files == "a.cpp b.cpp c.cpp d.cpp");
 
     assert(args.key_value().contains("--verbose"));
     assert(args["--verbose"].empty());
@@ -325,12 +322,12 @@ void test_repeated_explicit_flags()
     assert(args);
     assert(args.key_value().size() == 1);
     assert(args.positional().size() == 1);
-    assert(args[0] == "main.cpp");
+    assert(std::string(args[0]) == "main.cpp");
 
     // Repeated explicit flags should exist once in key_value_ with an empty value list
     assert(args.key_value().contains("-v"));
     assert(args["-v"].empty());
-    assert(args["-v"].size() == 0);
+    assert(args["-v"].count() == 0);
 
     PRINT_SUCCESS;
 }
