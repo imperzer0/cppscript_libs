@@ -28,7 +28,7 @@ static Arguments run_parse(const std::vector<std::string>& raw_args, const Setti
 static void test_error_on_empty_argc();
 static void test_program_name_only();
 static void test_positional_arguments();
-static void test_key_value_and_repeated_keys();
+static void test_optional_and_repeated_keys();
 static void test_valueless_flags_mid_and_trailing();
 static void test_mixed_arguments_and_mutation();
 static void test_out_of_range_exceptions();
@@ -47,7 +47,7 @@ int main()
     test_error_on_empty_argc();
     test_program_name_only();
     test_positional_arguments();
-    test_key_value_and_repeated_keys();
+    test_optional_and_repeated_keys();
     test_valueless_flags_mid_and_trailing();
     test_mixed_arguments_and_mutation();
     test_out_of_range_exceptions();
@@ -76,7 +76,7 @@ void test_program_name_only()
     auto args = run_parse({"./cppscript"});
     assert(args);
     assert(std::string(args.filename()) == "./cppscript");
-    assert(args.key_value().size() == 0);
+    assert(args.optional().size() == 0);
     assert(args.positional().size() == 0);
     PRINT_SUCCESS;
 }
@@ -85,7 +85,7 @@ void test_positional_arguments()
 {
     auto args = run_parse({"./cppscript", "build", "src/main.cpp", "release"});
     assert(args);
-    assert(args.key_value().size() == 0);
+    assert(args.optional().size() == 0);
     assert(args.positional().size() == 3);
 
     assert(args[0].first() == "build");
@@ -97,7 +97,7 @@ void test_positional_arguments()
     PRINT_SUCCESS;
 }
 
-void test_key_value_and_repeated_keys()
+void test_optional_and_repeated_keys()
 {
     auto args = run_parse({
         "./cppscript",
@@ -112,7 +112,7 @@ void test_key_value_and_repeated_keys()
     });
 
     assert(args);
-    assert(args.key_value().size() == 2);
+    assert(args.optional().size() == 2);
     assert(args.positional().size() == 0);
 
     // Single value key
@@ -145,7 +145,7 @@ void test_valueless_flags_mid_and_trailing()
     });
 
     assert(args);
-    assert(args.key_value().size() == 3);
+    assert(args.optional().size() == 3);
     assert(args.positional().size() == 0);
 
     // Mid-command valueless flag (--verbose followed immediately by -o)
@@ -241,10 +241,10 @@ void test_explicit_flag_does_not_swallow_positional()
     assert(args.positional().size() == 1);
     assert(args[0].first() == "main.cpp");
 
-    assert(args.key_value().contains("--verbose"));
+    assert(args.optional().contains("--verbose"));
     assert(args["--verbose"].empty());
 
-    assert(args.key_value().contains("-d"));
+    assert(args.optional().contains("-d"));
     assert(args["-d"].empty());
     PRINT_SUCCESS;
 }
@@ -271,7 +271,7 @@ void test_explicit_greedy_list()
     assert(files.last() == "d.cpp");
     assert(std::string(files) == "a.cpp b.cpp c.cpp d.cpp");
 
-    assert(args.key_value().contains("--verbose"));
+    assert(args.optional().contains("--verbose"));
     assert(args["--verbose"].empty());
     PRINT_SUCCESS;
 }
@@ -320,12 +320,12 @@ void test_repeated_explicit_flags()
                           }, Settings().flag("-v"));
 
     assert(args);
-    assert(args.key_value().size() == 1);
+    assert(args.optional().size() == 1);
     assert(args.positional().size() == 1);
     assert(std::string(args[0]) == "main.cpp");
 
-    // Repeated explicit flags should exist once in key_value_ with an empty value list
-    assert(args.key_value().contains("-v"));
+    // Repeated explicit flags should exist once in optional_ with an empty value list
+    assert(args.optional().contains("-v"));
     assert(args["-v"].empty());
     assert(args["-v"].count() == 0);
 

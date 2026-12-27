@@ -26,7 +26,6 @@ namespace cs
         Argument(decltype(values_) values, decltype(type_) type);
 
     public:
-
         Argument() = default;
 
         Argument(std::string value);
@@ -101,7 +100,7 @@ namespace cs
 
         Argument filename_ = { };
         // Key -> {Values...} arguments
-        std::map<Argument, Argument> key_value_ = { };
+        std::map<Argument, Argument> optional_ = { };
         // Positional arguments ( argv[N] )
         std::vector<Argument> positional_ = { };
 
@@ -131,19 +130,23 @@ namespace cs
         explicit operator bool() const;
 
         // Return key-value argument's value
-        const decltype(key_value_)::mapped_type& operator[](const decltype(key_value_)::key_type& key) const;
+        const decltype(optional_)::mapped_type& operator[](const decltype(optional_)::key_type& option) const;
 
         // Returns a positional argument
-        decltype(positional_)::const_reference operator[](decltype(positional_)::size_type pos) const;
+        decltype(positional_)::const_reference operator[](decltype(positional_)::size_type position) const;
+
+        // Returns true if the item is found
+        [[nodiscard]] bool contains(const Argument& option) const;
+        [[nodiscard]] bool contains(const char* option) const;
 
         // Application Filename ( argv[0] )
-        const decltype(filename_)& filename() const;
+        [[nodiscard]] const decltype(filename_)& filename() const;
 
         // Key -> { Values... }
-        const decltype(key_value_)& key_value() const;
+        [[nodiscard]] const decltype(optional_)& optional() const;
 
         // Positional Arguments ( argv[N] )
-        const decltype(positional_)& positional() const;
+        [[nodiscard]] const decltype(positional_)& positional() const;
 
         // Get error message
         const decltype(Error)& what();

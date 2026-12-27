@@ -11,7 +11,7 @@ namespace cs
             std::map<Argument, Argument> key_value_arguments,
             std::vector<Argument> positional_arguments
         ) : filename_(std::move(filename)),
-            key_value_(std::move(key_value_arguments)),
+            optional_(std::move(key_value_arguments)),
             positional_(std::move(positional_arguments)) { }
 
     Arguments Arguments::Parse(int argc, char* argv[], const Settings& settings)
@@ -85,19 +85,23 @@ namespace cs
 
     Arguments::operator bool() const { return Error.empty(); }
 
-    const decltype(Arguments::key_value_)::mapped_type& Arguments::operator[](const decltype(key_value_)::key_type& key) const
+    const decltype(Arguments::optional_)::mapped_type& Arguments::operator[](const decltype(optional_)::key_type& option) const
     {
-        return key_value_.at(key);
+        return optional_.at(option);
     }
 
-    decltype(Arguments::positional_)::const_reference Arguments::operator[](decltype(positional_)::size_type pos) const
+    decltype(Arguments::positional_)::const_reference Arguments::operator[](decltype(positional_)::size_type position) const
     {
-        return positional_.at(pos);
+        return positional_.at(position);
     }
+
+    bool Arguments::contains(const Argument& option) const { return optional_.contains(option); }
+
+    bool Arguments::contains(const char* option) const { return contains(Argument{option}); }
 
     const decltype(Arguments::filename_)& Arguments::filename() const { return filename_; }
 
-    const decltype(Arguments::key_value_)& Arguments::key_value() const { return key_value_; }
+    const decltype(Arguments::optional_)& Arguments::optional() const { return optional_; }
 
     const decltype(Arguments::positional_)& Arguments::positional() const { return positional_; }
 
