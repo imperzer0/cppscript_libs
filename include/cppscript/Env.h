@@ -42,7 +42,7 @@ namespace cs
 
         [[nodiscard]] decltype(values_)::const_reference last() const;
 
-        const std::vector<std::string>& all();
+        const std::vector<std::string>& all() const;
 
         Environment_Value& append(Environment_Value other);
 

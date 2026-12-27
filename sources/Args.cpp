@@ -91,11 +91,11 @@ namespace cs
         return positional_.at(pos);
     }
 
-    const decltype(Arguments::filename_)& Arguments::filename() { return filename_; }
+    const decltype(Arguments::filename_)& Arguments::filename() const { return filename_; }
 
-    const decltype(Arguments::key_value_)& Arguments::key_value() { return key_value_; }
+    const decltype(Arguments::key_value_)& Arguments::key_value() const { return key_value_; }
 
-    const decltype(Arguments::positional_)& Arguments::positional() { return positional_; }
+    const decltype(Arguments::positional_)& Arguments::positional() const { return positional_; }
 
     const decltype(Arguments::Error)& Arguments::what() { return Error; }
 

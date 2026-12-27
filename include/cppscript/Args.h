@@ -46,7 +46,6 @@ namespace cs
         // Is this argument not empty?
         explicit operator bool() const;
 
-        // Is this argument not empty?
         operator std::string() const;
 
         // Is this argument empty?
@@ -138,13 +137,13 @@ namespace cs
         decltype(positional_)::const_reference operator[](decltype(positional_)::size_type pos) const;
 
         // Application Filename ( argv[0] )
-        const decltype(filename_)& filename();
+        const decltype(filename_)& filename() const;
 
         // Key -> { Values... }
-        const decltype(key_value_)& key_value();
+        const decltype(key_value_)& key_value() const;
 
         // Positional Arguments ( argv[N] )
-        const decltype(positional_)& positional();
+        const decltype(positional_)& positional() const;
 
         // Get error message
         const decltype(Error)& what();

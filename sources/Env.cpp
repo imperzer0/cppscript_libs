@@ -82,7 +82,7 @@ namespace cs
 
     decltype(Environment_Value::values_)::const_reference Environment_Value::last() const { return values_.back(); }
 
-    const std::vector<std::string>& Environment_Value::all() { return values_; }
+    const std::vector<std::string>& Environment_Value::all() const { return values_; }
 
     Environment_Value& Environment_Value::append(Environment_Value other)
     {
