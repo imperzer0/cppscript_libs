@@ -28,6 +28,7 @@ namespace cs
         std::vector<Argument> positional_arguments;
 
         Argument key;
+        bool no_more_key_value = false;
         for (int i = 1; i < argc; ++i)
         {
             std::string argvi(argv[i]);
@@ -55,10 +56,13 @@ namespace cs
                 key = { };
             }
 
-            if (argvi.starts_with("-"))
+            if (!no_more_key_value && argvi.starts_with("-"))
                 key = {{argvi}, Argument::KEY};
             else
                 positional_arguments.emplace_back(Argument{{argvi}, Argument::POSITIONAL});
+
+            if (argvi == "--")
+                no_more_key_value = true;
         }
 
         if (key)
