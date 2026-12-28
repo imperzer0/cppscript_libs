@@ -2,6 +2,8 @@
 // Created by jim on 25 Dec 2026.
 //
 
+#include <stdexcept>
+
 #include <cppscript/Args.h>
 
 namespace cs

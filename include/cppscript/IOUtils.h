@@ -1,6 +1,7 @@
 #ifndef CPPSCRIPT_IO_UTILS_H
 #define CPPSCRIPT_IO_UTILS_H
 #include <functional>
+#include <sys/types.h>
 
 
 namespace cs
