@@ -39,7 +39,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            cppscript_libs_*_*.deb
+            cppscript-libs_*_*.deb
             build/libcppscript_libs.so*
           generate_release_notes: true
         env:
@@ -62,7 +62,7 @@ jobs:
           mkdir -p public/conf
           cp .apt/conf/distributions public/conf/distributions
           mkdir -p packages
-          cp cppscript_libs_*_*.deb packages/
+          cp cppscript-libs_*_*.deb packages/
 
       - name: Import GPG Private Key
         uses: crazy-max/ghaction-import-gpg@v6
@@ -79,10 +79,10 @@ jobs:
           # Purge the existing package of that version from the 'stable' distribution index
           # to prevent version collisions
           VERSION=$(dpkg-deb -f packages/*.deb Version)
-          reprepro -b public remove stable cppscript_libs=$VERSION || true
+          reprepro -b public remove stable cppscript-libs=$VERSION || true
 
           # Remove any stale binary packages matching the target filename from the pool directory
-          find public/pool -name "cppscript_libs_${VERSION}_amd64.deb" -delete || true
+          find public/pool -name "cppscript-libs_${VERSION}_amd64.deb" -delete || true
 
           # Ingest the newly synthesized package archive
           reprepro -b public includedeb stable packages/*.deb

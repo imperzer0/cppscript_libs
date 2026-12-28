@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
-project(cppscript_libs VERSION 2.3.3 DESCRIPTION "Libraries for cppscript")
+project(cppscript-libs VERSION 2.3.3 DESCRIPTION "Libraries for cppscript")
 
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
