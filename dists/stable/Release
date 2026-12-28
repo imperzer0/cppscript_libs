@@ -1,0 +1,19 @@
+Origin: GitHub-Pages-APT
+Label: APT-Repository
+Codename: stable
+Date: Mon, 28 Dec 2026 19:09:35 UTC
+Architectures: amd64
+Components: main
+Description: Automated GitHub Pages APT Repository
+MD5Sum:
+ f21fb1aedcf67ee038fac12c07c68bd8 493 main/binary-amd64/Packages
+ 7ce468ebbd9524123507dcf2c406505c 361 main/binary-amd64/Packages.gz
+ ec39418b2471792a051c91df846e21dd 134 main/binary-amd64/Release
+SHA1:
+ fc8bb2a68a6c21e4436d9a36b5c72321b390f9f4 493 main/binary-amd64/Packages
+ 39d5069d075c7378317eefd036a727c1636d023d 361 main/binary-amd64/Packages.gz
+ 78e6a5bf2a748dc2d733d87b43ab00d24741b5d6 134 main/binary-amd64/Release
+SHA256:
+ da3075fff3587aeabe31ee1716ea8a41a5bd63f7a9e1d8b44b01b992f488346b 493 main/binary-amd64/Packages
+ f90e28d4321bfb71e3988f56249a5e0bdfdff2928ebd9b343b6a8859c4f2e17d 361 main/binary-amd64/Packages.gz
+ c13f2c7f2fad4ca3b31b94837d05244db822ba7646493c860d27de220607de47 134 main/binary-amd64/Release

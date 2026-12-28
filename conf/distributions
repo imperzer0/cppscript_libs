@@ -1,0 +1,7 @@
+Origin: GitHub-Pages-APT
+Label: APT-Repository
+Codename: stable
+Architectures: amd64
+Components: main
+Description: Automated GitHub Pages APT Repository
+SignWith: 2E4848F7839E665BC1A791FB146B82431D449570

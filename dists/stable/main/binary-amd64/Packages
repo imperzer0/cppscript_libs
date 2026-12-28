@@ -1,0 +1,15 @@
+Package: cppscript-libs
+Architecture: amd64
+Depends: libc6 (>= 2.31), libstdc++6 (>= 11), g++
+Priority: optional
+Section: devel
+Filename: pool/main/c/cppscript-libs/cppscript-libs_2.3.3_amd64.deb
+Size: 41652
+SHA256: 45053814bdf2cab67259117dcf9af045ce9ce6c30e545c67f9524bfca85d7f8f
+SHA1: 9e7c4895b401850f039ad7e793fc8a1b749056ae
+MD5sum: 27b3db79336653ceab1a2acd4a72e553
+Description: Libraries for cppscript
+Maintainer: Dmytro Perets <dmytroperets@gmail.com>
+Version: 2.3.3
+Installed-Size: 321
+

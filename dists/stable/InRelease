@@ -1,0 +1,38 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: GitHub-Pages-APT
+Label: APT-Repository
+Codename: stable
+Date: Mon, 28 Dec 2026 19:09:35 UTC
+Architectures: amd64
+Components: main
+Description: Automated GitHub Pages APT Repository
+MD5Sum:
+ f21fb1aedcf67ee038fac12c07c68bd8 493 main/binary-amd64/Packages
+ 7ce468ebbd9524123507dcf2c406505c 361 main/binary-amd64/Packages.gz
+ ec39418b2471792a051c91df846e21dd 134 main/binary-amd64/Release
+SHA1:
+ fc8bb2a68a6c21e4436d9a36b5c72321b390f9f4 493 main/binary-amd64/Packages
+ 39d5069d075c7378317eefd036a727c1636d023d 361 main/binary-amd64/Packages.gz
+ 78e6a5bf2a748dc2d733d87b43ab00d24741b5d6 134 main/binary-amd64/Release
+SHA256:
+ da3075fff3587aeabe31ee1716ea8a41a5bd63f7a9e1d8b44b01b992f488346b 493 main/binary-amd64/Packages
+ f90e28d4321bfb71e3988f56249a5e0bdfdff2928ebd9b343b6a8859c4f2e17d 361 main/binary-amd64/Packages.gz
+ c13f2c7f2fad4ca3b31b94837d05244db822ba7646493c860d27de220607de47 134 main/binary-amd64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEELkhI94OeZlvBp5H7FGuCQx1ElXAFAmsys+8ACgkQFGuCQx1E
+lXBzaw//b+PXTXMcc5mj7TUTDI5aRLxvN27uMcPN7El+8ansT8vp3PHqGt60p14+
+t/yge1bb4V6D9rj/gahwcn1cYudEdiZo/7ypr/xJOys0y/3YUeeB04kW/KuG0x6U
+w41ZKXJ+t8Somi9QJv6TxTMRrlKNCPrlvQzT7xip0BcURObbMW/wmGA2fM461eM1
+exoV4tllCX7gmx5klodLJrEOzbYSetCOui3txN39Oy74YACMlXWH/91Qqz/3QbZx
+XkvzU1e0jOh4nTp71dKW/NHTJLMNCiMBMt8+FMHkane41+DGgajl5Wm0C3SPK4XD
+tGvnvKiqLXw7/GSm50gb9LwlPWvUx31OHS21rjRrFKG0d2oFMxn7MiM4X0L8jiyv
+IyfcO6b/XMletZR4SGm2K+T5nEHaJ/Pn3yjoFVpxGRiJUkYSxjrHvMLBzQgZPS3e
+AL+09emjr+hO1b6ofM0Dm4QT99yDo4a74ZfQcwl6A1QD7XeWImw/BWurO2Cjj5qS
+saOie52t724ecrE1RWvytRYS6/BfStPHrIuPSIuOKtZRjlb3AdU8eEP08ipnRUIK
+guMzt3iwgXsNWlBMV7Xg45em675QKKknnxthdZH4MlFyJeNfFmQUtcxkXlR+4Hhc
+j8hPZl12AxNmr9vFhrp/xd7anqkgyAIxqL3bp2++GNermkH2e2s=
+=PBos
+-----END PGP SIGNATURE-----
