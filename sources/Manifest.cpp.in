@@ -3,11 +3,11 @@
 //
 
 #ifndef CPPSCRIPT_VERSION
-#define CPPSCRIPT_VERSION "2.3.2"
+#define CPPSCRIPT_VERSION "@PROJECT_VERSION@"
 #endif //CPPSCRIPT_VERSION
 
 #ifndef CPPSCRIPT_NAME
-#define CPPSCRIPT_NAME "cppscript_libs"
+#define CPPSCRIPT_NAME "@PROJECT_NAME@"
 #endif //CPPSCRIPT_NAME
 
 namespace cs
