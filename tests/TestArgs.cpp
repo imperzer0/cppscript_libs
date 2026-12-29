@@ -7,327 +7,367 @@
 
 #include <cassert>
 #include <iostream>
-#include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
+using namespace cs::Args;
 
-using namespace cs;
-
-// Helper to invoke Arguments::parse with a clean initializer list
-static Arguments run_parse(const std::vector<std::string>& raw_args, const Settings& settings = { })
+// Owns mutable strings and char* array so getopt permutation and string_views stay valid
+struct ArgvContext
 {
+    std::vector<std::string> storage;
     std::vector<char*> argv;
-    argv.reserve(raw_args.size());
-    for (const auto& s : raw_args)
-        argv.push_back(const_cast<char*>(s.c_str()));
-    return std::move(Arguments::Parse(static_cast<int>(argv.size()), argv.data(), settings));
-}
 
+    explicit ArgvContext(std::vector<std::string> raw_args) : storage(std::move(raw_args))
+    {
+        argv.reserve(storage.size());
+        for (auto& s : storage)
+            argv.push_back(s.data());
+    }
 
-static void test_error_on_empty_argc();
+    int argc() const noexcept { return static_cast<int>(argv.size()); }
+    char** data() noexcept { return argv.data(); }
+};
+
+static void test_empty_and_null_argv();
 static void test_program_name_only();
-static void test_positional_arguments();
-static void test_optional_and_repeated_keys();
-static void test_valueless_flags_mid_and_trailing();
-static void test_mixed_arguments_and_mutation();
-static void test_out_of_range_exceptions();
-static void test_explicit_flag_does_not_swallow_positional();
-static void test_explicit_greedy_list();
-static void test_conflicting_settings_throw();
-static void test_repeated_explicit_flags();
+static void test_short_options_and_bundling();
+static void test_long_options_and_equals_syntax();
+static void test_long_only_mode();
+static void test_long_only_option_without_short_char();
+static void test_optional_argument_policy();
+static void test_positional_permutation_and_double_dash();
+static void test_unknown_and_missing_value_errors();
+static void test_multiple_has_next_calls_and_parser_reassignment();
+static void test_range_based_for_loop_lvalue_and_rvalue();
 
 
 int main()
 {
-    std::cout << "Library Name: \"" << LibName() << "\"\n";
-    std::cout << "Library Version: (" << LibVersion() << ")\n";
+    std::cout << "Library Name: \"" << cs::LibName() << "\"\n";
+    std::cout << "Library Version: (" << cs::LibVersion() << ")\n";
     std::cout << std::endl;
 
-    test_error_on_empty_argc();
+    test_empty_and_null_argv();
     test_program_name_only();
-    test_positional_arguments();
-    test_optional_and_repeated_keys();
-    test_valueless_flags_mid_and_trailing();
-    test_mixed_arguments_and_mutation();
-    test_out_of_range_exceptions();
-    test_explicit_flag_does_not_swallow_positional();
-    test_explicit_greedy_list();
-    test_conflicting_settings_throw();
-    test_repeated_explicit_flags();
+    test_short_options_and_bundling();
+    test_long_options_and_equals_syntax();
+    test_long_only_mode();
+    test_long_only_option_without_short_char();
+    test_optional_argument_policy();
+    test_positional_permutation_and_double_dash();
+    test_unknown_and_missing_value_errors();
+    test_multiple_has_next_calls_and_parser_reassignment();
+    test_range_based_for_loop_lvalue_and_rvalue();
 
     std::cout << "\nAll tests passed!\n";
     return 0;
 }
 
-
 #define PRINT_SUCCESS (std::cout << "\033[32m[PASS]\033[0m " << (__PRETTY_FUNCTION__) << std::endl)
 
-void test_error_on_empty_argc()
+void test_empty_and_null_argv()
 {
-    Arguments args = Arguments::Parse(0, nullptr);
-    assert(!args);
-    assert(!args.what().empty());
+    auto p1 = Short(0, nullptr);
+    assert(!p1.has_next());
+    assert(!p1.next());
+    assert(p1.positional().empty());
+
+    auto p2 = Long(0, nullptr);
+    assert(!p2.has_next());
+    assert(!p2.next());
+    assert(p2.positional().empty());
+
+
+    auto p3 = LongOnly(0, nullptr);
+    assert(!p3.has_next());
+    assert(!p3.next());
+    assert(p3.positional().empty());
+
+    ArgvContext ctx({ });
+
+    auto p4 = Short(ctx.argc(), ctx.data());
+    assert(!p4.has_next());
+    assert(p4.positional().empty());
+
+    auto p5 = Long(ctx.argc(), ctx.data());
+    assert(!p5.has_next());
+    assert(p5.positional().empty());
+
+    auto p6 = LongOnly(ctx.argc(), ctx.data());
+    assert(!p6.has_next());
+    assert(p6.positional().empty());
+
     PRINT_SUCCESS;
 }
 
 void test_program_name_only()
 {
-    auto args = run_parse({"./cppscript"});
-    assert(args);
-    assert(std::string(args.filename()) == "./cppscript");
-    assert(args.optional().size() == 0);
-    assert(args.positional().size() == 0);
+    ArgvContext ctx({"./cppscript"});
+    auto parser = Long(ctx.argc(), ctx.data())
+        .add({'v', "verbose"});
+
+    assert(!parser.has_next());
+    assert(parser.positional().empty());
     PRINT_SUCCESS;
 }
 
-void test_positional_arguments()
+void test_short_options_and_bundling()
 {
-    auto args = run_parse({"./cppscript", "build", "src/main.cpp", "release"});
-    assert(args);
-    assert(args.optional().size() == 0);
-    assert(args.positional().size() == 3);
+    // Bundled short flags (-vf) where -f requires an argument
+    ArgvContext ctx({"./cppscript", "-v", "-f", "config.toml", "-ab", "out.bin"});
+    auto parser = Short(ctx.argc(), ctx.data())
+                  .add({'v'})
+                  .add({'f', { }, Arg::Policy::Required})
+                  .add({'a'})
+                  .add({'b', { }, Arg::Policy::Required});
 
-    assert(args[0].first() == "build");
-    assert(args[1].first() == "src/main.cpp");
-    assert(args[2].last() == "release");
-    assert(args[0].type() == Argument::POSITIONAL);
-    assert(args[1].type() == Argument::POSITIONAL);
-    assert(args[2].type() == Argument::POSITIONAL);
+    std::vector<OptionResult> results;
+    while (parser.has_next())
+        results.push_back(parser.next());
+
+    assert(results.size() == 4);
+
+    assert(results[0] == 'v');
+    assert(!results[0].value.has_value());
+
+    assert(results[1] == 'f');
+    assert(results[1].value.has_value());
+    assert(*results[1].value == "config.toml");
+
+    assert(results[2] == 'a');
+    assert(!results[2].value.has_value());
+
+    assert(results[3] == 'b');
+    assert(*results[3].value == "out.bin");
+
+    assert(parser.positional().empty());
     PRINT_SUCCESS;
 }
 
-void test_optional_and_repeated_keys()
+void test_long_options_and_equals_syntax()
 {
-    auto args = run_parse({
-        "./cppscript",
-        "--tag",
-        "alpha",
-        "-o",
-        "out.bin",
-        "--tag",
-        "beta",
-        "--tag",
-        "gamma"
-    });
-
-    assert(args);
-    assert(args.optional().size() == 2);
-    assert(args.positional().size() == 0);
-
-    // Single value key
-    Argument out = args["-o"];
-    assert(out);
-    assert(out.count() == 1);
-    assert(out.first() == "out.bin");
-    assert(out.type() == Argument::VALUE);
-
-    // Repeated key stored as list
-    Argument tags = args["--tag"];
-    assert(tags);
-    assert(tags.count() == 3);
-    assert(tags.first() == "alpha");
-    assert(tags.last() == "gamma");
-
-    std::vector<std::string> expected = {"alpha", "beta", "gamma"};
-    assert(tags.all() == expected);
-    PRINT_SUCCESS;
-}
-
-void test_valueless_flags_mid_and_trailing()
-{
-    auto args = run_parse({
+    ArgvContext ctx({
         "./cppscript",
         "--verbose",
+        "--output=app.exe",
         "-o",
-        "app.exe",
-        "--dry-run"
+        "second.exe"
     });
 
-    assert(args);
-    assert(args.optional().size() == 3);
-    assert(args.positional().size() == 0);
+    auto parser = Long(ctx.argc(), ctx.data())
+                  .add({'v', "verbose"})
+                  .add({'o', "output", Arg::Policy::Required});
 
-    // Mid-command valueless flag (--verbose followed immediately by -o)
-    Argument verbose = args["--verbose"];
-    assert(verbose.empty());
-    assert(!verbose); // operator bool() checks !values_.empty()
-    assert(verbose.count() == 0);
+    assert(parser.has_next());
+    auto r1 = parser.next();
+    assert(r1 == "verbose");
+    assert(r1 == 'v');
+    assert(!r1.value.has_value());
 
-    // Valued flag in between
-    assert(args["-o"].first() == "app.exe");
+    assert(parser.has_next());
+    auto r2 = parser.next();
+    assert(r2 == "output");
+    assert(r2 == 'o');
+    assert(r2.value.has_value());
+    assert(*r2.value == "app.exe");
 
-    // Trailing valueless flag (--dry-run at the very end)
-    Argument dry_run = args["--dry-run"];
-    assert(dry_run.empty());
-    assert(dry_run.count() == 0);
+    // Matched via short flag '-o', should still match both 'o' and "output"
+    assert(parser.has_next());
+    auto r3 = parser.next();
+    assert(r3 == 'o');
+    assert(r3 == "output");
+    assert(r3.value.has_value());
+    assert(*r3.value == "second.exe");
+
+    assert(!parser.has_next());
     PRINT_SUCCESS;
 }
 
-void test_mixed_arguments_and_mutation()
+void test_long_only_mode()
 {
-    auto args = run_parse({
+    // Single-dash long options (-verbose, -output=file.txt) supported via getopt_long_only
+    ArgvContext ctx({"./cppscript", "-verbose", "-output=file.txt"});
+    auto parser = LongOnly(ctx.argc(), ctx.data())
+                  .add({'v', "verbose"})
+                  .add({'o', "output", Arg::Policy::Required});
+
+    auto r1 = parser.next();
+    assert(r1);
+    assert(r1 == "verbose");
+    assert(r1 == 'v');
+
+    auto r2 = parser.next();
+    assert(r2);
+    assert(r2 == "output");
+    assert(r2.value.has_value());
+    assert(*r2.value == "file.txt");
+
+    assert(!parser.has_next());
+    PRINT_SUCCESS;
+}
+
+void test_long_only_option_without_short_char()
+{
+    // Tests ID >= 256 path (no short_name)
+    ArgvContext ctx({"./cppscript", "--threads", "8", "--dry-run"});
+    auto parser = Long(ctx.argc(), ctx.data())
+                  .add({"threads", Arg::Policy::Required})
+                  .add({"dry-run"});
+
+    auto r1 = parser.next();
+    assert(r1);
+    assert(!r1.unknown());
+    assert(!r1.missing_value());
+    assert(r1 == "threads");
+    assert(r1.value.has_value());
+    assert(*r1.value == "8");
+
+    auto r2 = parser.next();
+    assert(r2);
+    assert(r2 == "dry-run");
+    assert(!r2.value.has_value());
+
+    assert(!parser.has_next());
+    PRINT_SUCCESS;
+}
+
+void test_optional_argument_policy()
+{
+    // GNU getopt requires attached value (-cvalue or --color=always) for optional_argument
+    ArgvContext ctx({"./cppscript", "--color", "--color=always", "-cauto"});
+    auto parser = Long(ctx.argc(), ctx.data())
+        .add({'c', "color", Arg::Policy::Optional});
+
+    auto r1 = parser.next();
+    assert(r1 == "color");
+    assert(!r1.value.has_value());
+
+    auto r2 = parser.next();
+    assert(r2 == "color");
+    assert(r2.value.has_value());
+    assert(*r2.value == "always");
+
+    auto r3 = parser.next();
+    assert(r3 == 'c');
+    assert(r3.value.has_value());
+    assert(*r3.value == "auto");
+
+    assert(!parser.has_next());
+    PRINT_SUCCESS;
+}
+
+void test_positional_permutation_and_double_dash()
+{
+    // "input.txt" is permuted after flags; "--" forces "--not-a-flag" to stay positional
+    ArgvContext ctx({
         "./cppscript",
         "input.txt",
-        "--include",
-        "/usr/include",
-        "output.txt",
-        "--include",
-        "/opt/include",
-        "-v"
+        "-v",
+        "--",
+        "--not-a-flag",
+        "output.txt"
     });
 
-    assert(args);
-    assert(args.positional().size() == 2);
-    assert(args[0].first() == "input.txt");
-    assert(args[1].first() == "output.txt");
+    auto parser = Long(ctx.argc(), ctx.data())
+        .add({'v', "verbose"});
 
-    Argument inc = args["--include"];
-    assert(inc.count() == 2);
+    assert(parser.has_next());
+    auto r1 = parser.next();
+    assert(r1 == 'v');
+    assert(!parser.has_next());
 
-    // Test append and remove_last on returned copy
-    inc.append(Argument("/local/include"));
-    assert(inc.count() == 3);
-    assert(inc.last() == "/local/include");
-
-    inc.remove_last();
-    assert(inc.count() == 2);
-    assert(inc.last() == "/opt/include");
+    auto pos = parser.positional();
+    assert(pos.size() == 3);
+    assert(std::string_view(pos[0]) == "input.txt");
+    assert(std::string_view(pos[1]) == "--not-a-flag");
+    assert(std::string_view(pos[2]) == "output.txt");
     PRINT_SUCCESS;
 }
 
-void test_out_of_range_exceptions()
+void test_unknown_and_missing_value_errors()
 {
-    auto args = run_parse({"./cppscript", "only_pos"});
-    assert(args);
+    // Unknown flag '--bogus', followed by '-o' with missing required value
+    ArgvContext ctx({"./cppscript", "--bogus", "-o"});
+    auto parser = Long(ctx.argc(), ctx.data())
+        .add({'o', "output", Arg::Policy::Required});
 
-    bool threw_key = false;
-    try
-    {
-        (void)args["--nonexistent"];
-    }
-    catch (const std::out_of_range&)
-    {
-        threw_key = true;
-    }
-    assert(threw_key);
+    auto r1 = parser.next();
+    assert(r1);
+    assert(r1.unknown());
+    assert(!r1.missing_value());
+    assert(!(r1 == ""));
+    assert(!(r1 == "output"));
 
-    bool threw_pos = false;
-    try
-    {
-        (void)args[11];
-    }
-    catch (const std::out_of_range&)
-    {
-        threw_pos = true;
-    }
-    assert(threw_pos);
+    auto r2 = parser.next();
+    assert(r2);
+    assert(r2.missing_value());
+    assert(!r2.unknown());
+    assert(!(r2 == ""));
+    assert(!(r2 == 'o'));
+
+    assert(!parser.has_next());
     PRINT_SUCCESS;
 }
 
-
-void test_explicit_flag_does_not_swallow_positional()
+void test_multiple_has_next_calls_and_parser_reassignment()
 {
-    // Without Settings, "--verbose" would swallow "main.cpp" as its value.
-    // With Settings::flag, "main.cpp" stays positional!
-    auto args = run_parse({
-                              "cppscript",
-                              "--verbose",
-                              "main.cpp",
-                              "-d"
-                          }, Settings().flag("--verbose").flag("-d"));
+    ArgvContext ctx1({"./cppscript", "-v"});
+    auto parser = Long(ctx1.argc(), ctx1.data())
+                  .add({'v', "verbose"})
+                  .add({'n', "name", Arg::Policy::Required});
 
-    assert(args);
-    assert(args.positional().size() == 1);
-    assert(args[0].first() == "main.cpp");
+    // Multiple has_next() calls must not advance past '-v'
+    assert(parser.has_next());
+    assert(parser.has_next());
+    assert(parser.has_next());
+    assert(parser.next() == 'v');
+    assert(!parser.has_next());
 
-    assert(args.optional().contains("--verbose"));
-    assert(args["--verbose"].empty());
+    // Rebind the same parser to a new argv
+    ArgvContext ctx2({"./cppscript", "--name", "cppscript"});
+    parser.bind(ctx2.argc(), ctx2.data());
 
-    assert(args.optional().contains("-d"));
-    assert(args["-d"].empty());
+    assert(parser.has_next());
+    auto r = parser.next();
+    assert(r == "name");
+    assert(r.value.has_value());
+    assert(*r.value == "cppscript");
+    assert(!parser.has_next());
     PRINT_SUCCESS;
 }
 
-void test_explicit_greedy_list()
+void test_range_based_for_loop_lvalue_and_rvalue()
 {
-    auto args = run_parse({
-                              "cppscript",
-                              "--files",
-                              "a.cpp",
-                              "b.cpp",
-                              "c.cpp",
-                              "--verbose",
-                              "--files",
-                              "d.cpp"
-                          }, Settings().list("--files").flag("--verbose"));
+    // 1. Lvalue range-based for loop
+    ArgvContext ctx1({"./cppscript", "-a", "--beta=42", "pos1"});
+    auto parser = Long(ctx1.argc(), ctx1.data())
+                  .add({'a', "alpha"})
+                  .add({'b', "beta", Arg::Policy::Required});
 
-    assert(args);
-    assert(args.positional().empty());
-
-    Argument files = args["--files"];
-    assert(files.count() == 4);
-    assert(files.first() == "a.cpp");
-    assert(files.last() == "d.cpp");
-    assert(std::string(files) == "a.cpp b.cpp c.cpp d.cpp");
-
-    assert(args.optional().contains("--verbose"));
-    assert(args["--verbose"].empty());
-    PRINT_SUCCESS;
-}
-
-static void test_conflicting_settings_throw()
-{
-    Settings s1;
-    s1.flag("--mode");
-
-    bool threw = false;
-    try
+    std::vector<std::string_view> seen;
+    for (const auto& arg : parser)
     {
-        s1.list("--mode");
+        seen.push_back(arg.long_name);
+        if (arg == "beta")
+            assert(arg.value.has_value() && *arg.value == "42");
     }
-    catch (const std::runtime_error&)
+    assert(seen.size() == 2);
+    assert(seen[0] == "alpha");
+    assert(seen[1] == "beta");
+    assert(parser.positional().size() == 1);
+    assert(std::string_view(parser.positional()[0]) == "pos1");
+
+    // 2. Chained temporary (rvalue) range-based for loop
+    ArgvContext ctx2({"./cppscript", "--beta", "99"});
+    int count = 0;
+    for (const auto& arg : Long(ctx2.argc(), ctx2.data()).add({'b', "beta", Arg::Policy::Required}))
     {
-        threw = true;
+        assert(arg == "beta");
+        assert(*arg.value == "99");
+        ++count;
     }
-    assert(threw);
-
-    Settings s2;
-    s2.list("--mode");
-
-    threw = false;
-    try
-    {
-        s2.flag("--mode");
-    }
-    catch (const std::runtime_error&)
-    {
-        threw = true;
-    }
-    assert(threw);
-
-    PRINT_SUCCESS;
-}
-
-void test_repeated_explicit_flags()
-{
-    auto args = run_parse({
-                              "cppscript",
-                              "-v",
-                              "-v",
-                              "main.cpp",
-                              "-v"
-                          }, Settings().flag("-v"));
-
-    assert(args);
-    assert(args.optional().size() == 1);
-    assert(args.positional().size() == 1);
-    assert(std::string(args[0]) == "main.cpp");
-
-    // Repeated explicit flags should exist once in optional_ with an empty value list
-    assert(args.optional().contains("-v"));
-    assert(args["-v"].empty());
-    assert(args["-v"].count() == 0);
-
+    assert(count == 1);
     PRINT_SUCCESS;
 }

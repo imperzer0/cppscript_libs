@@ -2,180 +2,256 @@
 // Created by jim on 25 Dec 2026.
 //
 
-#include <stdexcept>
+#include <getopt.h>
+#include <unordered_map>
 
 #include <cppscript/Args.h>
 
-namespace cs
+namespace cs::Args
 {
-    Arguments::Arguments(
-            Argument filename,
-            std::map<Argument, Argument> key_value_arguments,
-            std::vector<Argument> positional_arguments
-        ) : filename_(std::move(filename)),
-            optional_(std::move(key_value_arguments)),
-            positional_(std::move(positional_arguments)) { }
-
-    Arguments Arguments::Parse(int argc, char* argv[], const Settings& settings)
+    namespace
     {
-        if (argc < 1)
+        // Internal C-table cache tied to the active parser instance
+        // Thread-local avoids header pollution while keeping zero overhead
+        thread_local struct
         {
-            Arguments args = { };
-            args.Error = "Invalid Arguments: No filename (argv[0]).";
-            return std::move(args);
-        }
+            const Parser* owner = nullptr;
+            std::vector<option> c_options;
+            std::unordered_map<int, size_t> id_to_spec_index;
+        } g_table;
+    }
 
-        Argument filename = {{argv[0]}, Argument::POSITIONAL};
-        std::map<Argument, Argument> key_value_arguments;
-        std::vector<Argument> positional_arguments;
 
-        Argument key;
-        bool no_more_key_value = false;
-        for (int i = 1; i < argc; ++i)
+    OptionResult::operator bool() const { return short_name != -1; }
+    bool OptionResult::unknown() const noexcept { return short_name == '?'; }
+    bool OptionResult::missing_value() const noexcept { return short_name == ':'; }
+
+    bool OptionResult::operator==(std::string_view long_name) const
+    {
+        return !unknown() &&
+            !missing_value() &&
+            !this->long_name.empty() &&
+            this->long_name == long_name;
+    }
+
+    bool OptionResult::operator==(char short_name) const
+    {
+        return !unknown() &&
+            !missing_value() &&
+            this->short_name == static_cast<unsigned char>(short_name);
+    }
+
+
+    Arg::Arg(char short_name, std::string long_name, Policy policy) :
+        short_name(short_name), long_name(std::move(long_name)), policy(policy) { }
+
+    Arg::Arg(std::string long_name, Policy policy) :
+        long_name(std::move(long_name)), policy(policy) { }
+
+
+    Parser::Parser(Mode mode) : mode_(mode) { }
+
+    Parser::Parser(int argc, char** argv, Mode mode) :
+        mode_(mode), argc_(argc), argv_(argv) { }
+
+
+    Parser& Parser::add(Arg arg) &
+    {
+        specs_.emplace_back(std::move(arg));
+        prepared_ = false;
+        buffered_.reset();
+        return *this;
+    }
+
+    Parser Parser::add(Arg arg) && { return std::move(add(std::move(arg))); }
+
+
+    Parser& Parser::bind(int argc, char* argv[]) &
+    {
+        argv_ = argv;
+        argc_ = argc;
+        prepared_ = false;
+        buffered_.reset();
+        return *this;
+    }
+
+    Parser Parser::bind(int argc, char* argv[]) && { return std::move(bind(argc, argv)); }
+
+
+    void Parser::prepare()
+    {
+        if (prepared_ && g_table.owner == this) return;
+
+        short_opts_ = ":"; // Leading ':' suppresses stderr and returns ':' on missing arg
+        g_table.owner = this;
+        g_table.c_options.clear();
+        g_table.id_to_spec_index.clear();
+
+        int next_long_only_id = 256; // Strictly above unsigned char range (0..255)
+
+        for (size_t i = 0; i < specs_.size(); ++i)
         {
-            std::string argvi(argv[i]);
+            const auto& spec = specs_[i];
+            int id = spec.short_name != 0
+                     ? static_cast<unsigned char>(spec.short_name)
+                     : next_long_only_id++;
 
-            if (key)
+            g_table.id_to_spec_index[id] = i;
+
+            if (spec.short_name != 0)
             {
-                Argument tmp;
-                if (argvi.starts_with('-'))
-                    tmp = {{ }, Argument::VALUE};
-                else tmp = {{argvi}, Argument::VALUE};
-
-                if (!settings.flags_.contains(key))
-                {
-                    if (auto [pos, success] = key_value_arguments.try_emplace(key, std::move(tmp));
-                        !success)
-                        pos->second.append(tmp);
-                    key = argvi.starts_with('-') ? Argument{{argvi}, Argument::KEY} : settings.lists_.contains(key) ? key : Argument{ };
-
-                    continue; // Skip the rest
-                }
-
-                if (auto [pos, success] = key_value_arguments.try_emplace(key, Argument{{ }, Argument::VALUE});
-                    !success)
-                    pos->second.append(Argument{{ }, Argument::VALUE});
-                key = { };
+                short_opts_ += spec.short_name;
+                if (spec.policy == Arg::Policy::Required) short_opts_ += ':';
+                else if (spec.policy == Arg::Policy::Optional) short_opts_ += "::";
             }
 
-            if (!no_more_key_value && argvi.starts_with("-"))
-                key = {{argvi}, Argument::KEY};
-            else
-                positional_arguments.emplace_back(Argument{{argvi}, Argument::POSITIONAL});
-
-            if (argvi == "--")
-                no_more_key_value = true;
-        }
-
-        if (key)
-        {
-            if (key.type() == Argument::KEY)
+            if (!spec.long_name.empty())
             {
-                if (auto [pos, success] = key_value_arguments.try_emplace(key, Argument{{ }, Argument::VALUE});
-                    !success)
-                    pos->second.append(Argument{{ }, Argument::VALUE});
-            }
-            else
-            {
-                key.type_ = Argument::POSITIONAL;
-                positional_arguments.emplace_back(std::move(key));
+                g_table.c_options.push_back({
+                    spec.long_name.c_str(),
+                    static_cast<int>(spec.policy),
+                    nullptr,
+                    id
+                });
             }
         }
 
-        return {std::move(filename), std::move(key_value_arguments), std::move(positional_arguments)};
+        // Required NULL terminator for getopt_long / getopt_long_only
+        g_table.c_options.push_back({nullptr, 0, nullptr, 0});
+
+        // Reset POSIX/GNU global state
+        opterr = 0;
+        optind = 1;
+        prepared_ = true;
     }
 
-    Arguments::operator bool() const { return Error.empty(); }
-
-    const decltype(Arguments::optional_)::mapped_type& Arguments::operator[](const decltype(optional_)::key_type& option) const
+    std::optional<Args::OptionResult> Parser::fetch_next()
     {
-        return optional_.at(option);
-    }
+        this->prepare();
 
-    decltype(Arguments::positional_)::const_reference Arguments::operator[](decltype(positional_)::size_type position) const
-    {
-        return positional_.at(position);
-    }
+        if (!argv_ || argc_ <= 1)
+            return std::nullopt;
 
-    bool Arguments::contains(const Argument& option) const { return optional_.contains(option); }
+        int prev_optind = optind;
+        int ch = -1;
 
-    bool Arguments::contains(const char* option) const { return contains(Argument{option}); }
-
-    const decltype(Arguments::filename_)& Arguments::filename() const { return filename_; }
-
-    const decltype(Arguments::optional_)& Arguments::optional() const { return optional_; }
-
-    const decltype(Arguments::positional_)& Arguments::positional() const { return positional_; }
-
-    const decltype(Arguments::Error)& Arguments::what() { return Error; }
-
-
-
-    Argument::Argument(decltype(values_) values, decltype(type_) type) :
-        type_(type), values_(std::move(values)) { }
-
-    Argument::Argument(std::string value) : type_{STRING}, values_{std::move(value)} { }
-
-    Argument::Argument(const char* value) : type_{STRING}, values_{value} { }
-
-    bool Argument::operator<(const Argument& other) const { return values_ < other.values_; }
-
-    Argument::operator bool() const { return !values_.empty(); }
-
-    Argument::operator std::string() const
-    {
-        std::string result;
-        for (size_t i = 0; i < values_.size();)
+        switch (mode_)
         {
-            result += values_[i];
-            result += ++i == values_.size() ? "" : " ";
+            case Mode::Short:
+            {
+                ch = getopt(argc_, argv_, short_opts_.c_str());
+                break;
+            }
+            case Mode::Long:
+            {
+                ch = getopt_long(argc_, argv_, short_opts_.c_str(), g_table.c_options.data(), nullptr);
+                break;
+            }
+            case Mode::LongOnly:
+            {
+                ch = getopt_long_only(argc_, argv_, short_opts_.c_str(), g_table.c_options.data(), nullptr);
+                break;
+            }
         }
-        return std::move(result);
+
+        // -1 means all options have been processed
+        if (ch == -1)
+            return std::nullopt;
+
+        OptionResult res;
+        res.short_name = ch;
+
+        // Error cases: '?' = unknown option, ':' = missing required argument
+        if (ch == '?' || ch == ':')
+        {
+            if (prev_optind < argc_ && argv_[prev_optind] != nullptr)
+                res.value = std::string_view(argv_[prev_optind]);
+            return res;
+        }
+
+        // Matched a registered option
+        auto it = g_table.id_to_spec_index.find(ch);
+        if (it != g_table.id_to_spec_index.end())
+        {
+            const auto& spec = specs_[it->second];
+            if (!spec.long_name.empty())
+                res.long_name = spec.long_name;
+        }
+
+        if (optarg != nullptr)
+            res.value = std::string_view(optarg);
+
+        return res;
     }
 
-    bool Argument::empty() const { return values_.empty(); }
+    Parser::Iterator::Iterator() = default;
+    Parser::Iterator::Iterator(Parser* parser) : parser_(parser) { ++*this; }
 
-    size_t Argument::count() const { return values_.size(); }
+    const OptionResult& Parser::Iterator::operator*() const noexcept { return current_; }
 
-    decltype(Argument::type_) Argument::type() const { return type_; }
+    const OptionResult* Parser::Iterator::operator->() const noexcept { return &current_; }
 
-    decltype(Argument::values_)::const_reference Argument::first() const { return values_.front(); }
-
-    decltype(Argument::values_)::const_reference Argument::last() const { return values_.back(); }
-
-    const decltype(Argument::values_)& Argument::all() const { return values_; }
-
-    Argument& Argument::append(Argument other)
+    Parser::Iterator& Parser::Iterator::operator++()
     {
-        for (auto& v : other.values_)
-            values_.emplace_back(std::move(v));
+        if (parser_ && parser_->has_next())
+        {
+            current_ = parser_->next();
+        }
+        else
+        {
+            parser_ = nullptr;
+            current_ = { };
+        }
         return *this;
     }
 
-    Argument& Argument::remove_last()
+    void Parser::Iterator::operator++(int) { ++*this; }
+
+    bool Parser::Iterator::operator==(std::default_sentinel_t) const { return parser_ == nullptr; }
+
+
+
+    bool Parser::has_next()
     {
-        values_.pop_back();
-        return *this;
+        if (!buffered_.has_value())
+            buffered_ = fetch_next();
+
+        return buffered_.has_value();
+    }
+
+    OptionResult Parser::next()
+    {
+        if (!buffered_.has_value())
+            buffered_ = fetch_next();
+
+        if (!buffered_.has_value())
+            return { };
+
+        OptionResult result = buffered_.value();
+        buffered_.reset();
+        return result;
     }
 
 
-    Settings& Settings::flag(Argument arg) &
+    Parser::Iterator Parser::begin() { return Iterator{this}; }
+
+    std::default_sentinel_t Parser::end() const noexcept { return std::default_sentinel; }
+
+
+    std::span<char*> Parser::positional() const
     {
-        if (lists_.contains(arg))
-            throw std::runtime_error(std::string(arg) + " was already defined as a LIST type.");
-        flags_.insert(std::move(arg));
-        return *this;
+        if (!argv_ || optind >= argc_)
+            return { };
+        return {argv_ + optind, static_cast<size_t>(argc_ - optind)};
     }
 
-    Settings&& Settings::flag(Argument arg) && { return std::move(flag(std::move(arg))); }
 
-    Settings& Settings::list(Argument arg) &
-    {
-        if (flags_.contains(arg))
-            throw std::runtime_error(std::string(arg) + " was already defined as a FLAG type.");
-        lists_.insert(std::move(arg));
-        return *this;
-    }
+    Parser Short() { return {Mode::Short}; }
+    Parser Short(int argc, char** argv) { return {argc, argv, Mode::Short}; }
 
-    Settings&& Settings::list(Argument arg) && { return std::move(list(std::move(arg))); }
+    Parser Long() { return {Mode::Long}; }
+    Parser Long(int argc, char** argv) { return {argc, argv, Mode::Long}; }
+
+    Parser LongOnly() { return {Mode::LongOnly}; }
+    Parser LongOnly(int argc, char** argv) { return {argc, argv, Mode::LongOnly}; }
 }

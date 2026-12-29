@@ -1,154 +1,111 @@
 #ifndef CPPSCRIPT_ARGS_H
 #define CPPSCRIPT_ARGS_H
-#include <map>
-#include <set>
+
+#include <iterator>
+#include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
-namespace cs
+namespace cs::Args
 {
-    class Argument
+    enum class Mode { Short, Long, LongOnly };
+
+    struct OptionResult
     {
-        friend class Arguments;
+        int short_name = -1;
+        std::string_view long_name = { };
+        std::optional<std::string_view> value = std::nullopt;
 
-    public:
-        typedef enum : int { STRING = 0, POSITIONAL, KEY, VALUE } Type;
-
-    private:
-        // Argument type
-        Type type_ = { };
-
-        // String value
-        std::vector<std::string> values_ = { };
-
-        Argument(decltype(values_) values, decltype(type_) type);
-
-    public:
-        Argument() = default;
-
-        Argument(std::string value);
-        Argument(const char* value);
-
-        Argument(const Argument&) = default;
-        Argument& operator=(const Argument&) = default;
-
-        Argument(Argument&&) = default;
-        Argument& operator=(Argument&&) = default;
-
-        ~Argument() = default;
-
-        // Required for std::map
-        bool operator<(const Argument& other) const;
-
-        // Is this argument not empty?
         explicit operator bool() const;
+        [[nodiscard]] bool unknown() const noexcept;
+        [[nodiscard]] bool missing_value() const noexcept;
 
-        operator std::string() const;
-
-        // Is this argument empty?
-        [[nodiscard]] bool empty() const;
-
-        // Amount of arguments
-        [[nodiscard]] size_t count() const;
-
-        // Argument type
-        [[nodiscard]] decltype(type_) type() const;
-
-        // First argument
-        [[nodiscard]] decltype(Argument::values_)::const_reference first() const;
-
-        // Last argument
-        [[nodiscard]] decltype(Argument::values_)::const_reference last() const;
-
-        // All arguments
-        [[nodiscard]] const decltype(values_)& all() const;
-
-        // Append argument to the list
-        Argument& append(Argument other);
-
-        // Remove last argument from the list
-        //  *Does not return that element. If you need it - obtain it by calling .last()
-        Argument& remove_last();
+        bool operator==(std::string_view long_name) const;
+        bool operator==(char short_name) const;
     };
 
-    class Settings
+    struct Arg
     {
-        friend class Arguments;
+        enum class Policy : int { None = 0, Required, Optional };
 
-        // Key-value arguments that are expected to be flags (have to value)
-        // "--" should be treated as a flag - we shouldn't expect values for the separator
-        std::set<Argument> flags_ = {"--"};
-        std::set<Argument> lists_ = { };
+        char short_name = 0;
+        std::string long_name = { };
+        Policy policy = Policy::None;
+
+        Arg(char short_name, std::string long_name = { }, Policy policy = Policy::None);
+        Arg(std::string long_name, Policy policy = Policy::None);
+    };
+
+    class Parser
+    {
+        Mode mode_;
+        int argc_ = 0;
+        char** argv_ = nullptr;
+        std::string short_opts_ = ":";
+        std::vector<Arg> specs_ = { };
+
+
+        // Lookahead & lazy initialization state
+        bool prepared_ = false;
+        std::optional<OptionResult> buffered_ = std::nullopt;
+
+
+        void prepare();
+
+        std::optional<OptionResult> fetch_next();
 
     public:
-        Settings() = default;
+        class Iterator
+        {
+            Parser* parser_ = nullptr;
+            OptionResult current_ = { };
 
-        // Key-value arguments that are expected to be flags (have to value)
-        Settings& flag(Argument arg) &;
-        Settings&& flag(Argument arg) &&;
-        // Key-value arguments that are expected to be lists (have multiple values)
-        // They will keep gaining values until another argument is found
-        Settings& list(Argument arg) &;
-        Settings&& list(Argument arg) &&;
+        public:
+            using iterator_concept = std::input_iterator_tag;
+            using value_type = OptionResult;
+            using difference_type = std::ptrdiff_t;
+
+            Iterator();
+            explicit Iterator(Parser* parser);
+
+            [[nodiscard]] const OptionResult& operator*() const noexcept;
+            [[nodiscard]] const OptionResult* operator->() const noexcept;
+
+            Iterator& operator++();
+            void operator++(int);
+
+            [[nodiscard]] bool operator==(std::default_sentinel_t) const;
+        };
+
+        Parser() = delete;
+        Parser(Mode mode);
+        Parser(int argc, char** argv, Mode mode);
+
+        Parser& add(Arg arg) &;
+        Parser add(Arg arg) &&;
+
+        Parser& bind(int argc, char* argv[]) &;
+        Parser bind(int argc, char* argv[]) &&;
+
+        bool has_next();
+        OptionResult next();
+
+        [[nodiscard]] Iterator begin();
+        [[nodiscard]] std::default_sentinel_t end() const noexcept;
+
+        [[nodiscard]] std::span<char*> positional() const;
     };
 
-    class Arguments
-    {
-        friend class Argument;
+    Parser Short();
+    Parser Short(int argc, char** argv);
 
-        Argument filename_ = { };
-        // Key -> {Values...} arguments
-        std::map<Argument, Argument> optional_ = { };
-        // Positional arguments ( argv[N] )
-        std::vector<Argument> positional_ = { };
+    Parser Long();
+    Parser Long(int argc, char** argv);
 
-        // Error message
-        std::string Error = { };
-
-        Arguments() = default;
-        Arguments(
-                Argument filename,
-                std::map<Argument, Argument> key_value_arguments,
-                std::vector<Argument> positional_arguments
-            );
-
-    public:
-        static Arguments Parse(int argc, char* argv[], const Settings& settings = { });
-
-
-        Arguments(const Arguments&) = default;
-        Arguments& operator=(const Arguments&) = default;
-
-        Arguments(Arguments&&) = default;
-        Arguments& operator=(Arguments&&) = default;
-
-        ~Arguments() = default;
-
-        // Validates parsing state
-        explicit operator bool() const;
-
-        // Return key-value argument's value
-        const decltype(optional_)::mapped_type& operator[](const decltype(optional_)::key_type& option) const;
-
-        // Returns a positional argument
-        decltype(positional_)::const_reference operator[](decltype(positional_)::size_type position) const;
-
-        // Returns true if the item is found
-        [[nodiscard]] bool contains(const Argument& option) const;
-        [[nodiscard]] bool contains(const char* option) const;
-
-        // Application Filename ( argv[0] )
-        [[nodiscard]] const decltype(filename_)& filename() const;
-
-        // Key -> { Values... }
-        [[nodiscard]] const decltype(optional_)& optional() const;
-
-        // Positional Arguments ( argv[N] )
-        [[nodiscard]] const decltype(positional_)& positional() const;
-
-        // Get error message
-        const decltype(Error)& what();
-    };
+    Parser LongOnly();
+    Parser LongOnly(int argc, char** argv);
 }
 
 #endif //CPPSCRIPT_ARGS_H
