@@ -46,6 +46,15 @@ namespace cs
         return std::move(Parse(envp.data()));
     }
 
+    Environment::Environment() = default;
+    Environment::Environment(const Environment& other) = default;
+    Environment::Environment(Environment&& other) = default;
+
+    Environment& Environment::operator=(const Environment& other) = default;
+    Environment& Environment::operator=(Environment&& other) noexcept = default;
+
+    Environment::~Environment() = default;
+
     const decltype(Environment::map_)& Environment::map() const { return map_; }
 
     Environment::operator bool() const { return !map_.empty(); }
@@ -55,9 +64,18 @@ namespace cs
     Environment::Environment(decltype(Environment::map_) map) : map_(std::move(map)) { }
 
 
+    Environment_Value::Environment_Value() = default;
     Environment_Value::Environment_Value(std::string val) : values_{std::move(val)} { }
 
     Environment_Value::Environment_Value(const char* val) : values_{val} { }
+
+    Environment_Value::Environment_Value(const Environment_Value& other) = default;
+    Environment_Value::Environment_Value(Environment_Value&& other) = default;
+
+    Environment_Value& Environment_Value::operator=(const Environment_Value& other) = default;
+    Environment_Value& Environment_Value::operator=(Environment_Value&& other) = default;
+
+    Environment_Value::~Environment_Value() = default;
 
     Environment_Value::operator std::string() const
     {

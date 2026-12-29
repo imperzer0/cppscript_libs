@@ -15,18 +15,18 @@ namespace cs
         std::vector<std::string> values_ = { };
 
     public:
-        Environment_Value() = default;
+        Environment_Value();
 
         Environment_Value(std::string val);
         Environment_Value(const char* val);
 
-        Environment_Value(const Environment_Value& other) = default;
-        Environment_Value(Environment_Value&& other) = default;
+        Environment_Value(const Environment_Value& other);
+        Environment_Value(Environment_Value&& other);
 
-        Environment_Value& operator=(const Environment_Value& other) = default;
-        Environment_Value& operator=(Environment_Value&& other) = default;
+        Environment_Value& operator=(const Environment_Value& other);
+        Environment_Value& operator=(Environment_Value&& other);
 
-        ~Environment_Value() = default;
+        ~Environment_Value();
 
         operator std::string() const;
 
@@ -62,14 +62,14 @@ namespace cs
         static Environment Parse(char* envp[]);
         static Environment Parse(std::vector<char*> envp);
 
-        Environment() = default;
-        Environment(const Environment& other) = default;
-        Environment(Environment&& other) = default;
+        Environment();
+        Environment(const Environment& other);
+        Environment(Environment&& other);
 
-        Environment& operator=(const Environment& other) = default;
-        Environment& operator=(Environment&& other) noexcept = default;
+        Environment& operator=(const Environment& other);
+        Environment& operator=(Environment&& other) noexcept;
 
-        ~Environment() = default;
+        ~Environment();
 
         explicit operator bool() const;
 
