@@ -35,9 +35,6 @@ namespace cs
             bool capture_stdout_ = false; // Don't by default
             bool capture_stderr_ = false; // Don't by default
 
-            // Checks whether the current instance is runnable
-            bool is_runnable() const;
-
             // Keep this constructor private
             // We use a strategy pattern to initialize this object
             Init();
@@ -74,6 +71,9 @@ namespace cs
 
             // Should stderr be captured?
             Init& capture_stderr(bool capture_stderr = true);
+
+            // Checks whether the current instance is runnable
+            bool is_runnable() const;
 
             // Run the program and capture stdout/stderr if configured
             Result exec();
