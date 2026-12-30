@@ -8,6 +8,7 @@
 
 #include <cassert>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -43,6 +44,7 @@ void test_unknown_and_missing_value_errors();
 void test_multiple_has_next_calls_and_parser_reassignment();
 void test_range_based_for_loop_lvalue_and_rvalue();
 void test_option_result_string_conversion();
+void test_ostream();
 
 
 int main()
@@ -63,6 +65,7 @@ int main()
     test_multiple_has_next_calls_and_parser_reassignment();
     test_range_based_for_loop_lvalue_and_rvalue();
     test_option_result_string_conversion();
+    test_ostream();
 
     std::cout << "\nAll tests passed!\n";
     return 0;
@@ -499,6 +502,24 @@ void test_option_result_string_conversion()
         assert(!empty);
         assert(std::string(empty).empty());
     }
+
+    PRINT_SUCCESS;
+}
+
+void test_ostream()
+{
+    ArgvContext ctx1({"./cppscript", "-verbose", "-name", "Name"});
+    auto parser = LongOnly(ctx1.argc(), ctx1.data())
+                  .add({"verbose"})
+                  .add({"name", Arg::Policy::Required});
+
+    std::stringstream ss;
+    assert(ss << parser.next());
+    assert(ss.str() == "-verbose");
+
+    ss.str("");
+    assert(ss << parser.next());
+    assert(ss.str() == "-name");
 
     PRINT_SUCCESS;
 }

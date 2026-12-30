@@ -3,6 +3,7 @@
 //
 
 #include <getopt.h>
+#include <ostream>
 #include <unordered_map>
 
 #include <cppscript/Args.h>
@@ -299,4 +300,9 @@ namespace cs::Args
 
     Parser LongOnly() { return {Mode::LongOnly}; }
     Parser LongOnly(int argc, char** argv) { return {argc, argv, Mode::LongOnly}; }
+}
+
+std::ostream& operator<<(std::ostream& os, const cs::Args::OptionResult& res)
+{
+    return operator<<(os, static_cast<std::string_view>(res));
 }

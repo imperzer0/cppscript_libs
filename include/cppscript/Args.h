@@ -118,4 +118,6 @@ namespace cs::Args
     Parser LongOnly(int argc, char** argv);
 }
 
+std::ostream& operator<<(std::ostream& os, const cs::Args::OptionResult& res);
+
 #endif //CPPSCRIPT_ARGS_H
