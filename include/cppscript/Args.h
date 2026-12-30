@@ -12,8 +12,11 @@ namespace cs::Args
 {
     enum class Mode { Short, Long, LongOnly };
 
+    enum class Status : int { End = -1, Valid = 0, Unknown = '?', MissingValue = ':' };
+
     struct OptionResult
     {
+        Status status = Status::End;
         int short_name = -1;
         std::string_view long_name = { };
         std::optional<std::string_view> value = std::nullopt;
@@ -24,6 +27,13 @@ namespace cs::Args
 
         bool operator==(std::string_view long_name) const;
         bool operator==(char short_name) const;
+
+        operator std::string_view() const;
+
+    private:
+        friend class Parser;
+
+        std::optional<std::string_view> raw = std::nullopt;
     };
 
     struct Arg

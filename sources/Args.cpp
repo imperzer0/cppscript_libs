@@ -17,14 +17,14 @@ namespace cs::Args
         {
             const Parser* owner = nullptr;
             std::vector<option> c_options;
-            std::unordered_map<int, size_t> id_to_spec_index;
+            std::unordered_map<int, size_t> id_to_spec;
         } g_table;
     }
 
 
-    OptionResult::operator bool() const { return short_name != -1; }
-    bool OptionResult::unknown() const noexcept { return short_name == '?'; }
-    bool OptionResult::missing_value() const noexcept { return short_name == ':'; }
+    OptionResult::operator bool() const { return status != Status::End; }
+    bool OptionResult::unknown() const noexcept { return status == Status::Unknown; }
+    bool OptionResult::missing_value() const noexcept { return status == Status::MissingValue; }
 
     bool OptionResult::operator==(std::string_view long_name) const
     {
@@ -39,6 +39,11 @@ namespace cs::Args
         return !unknown() &&
             !missing_value() &&
             this->short_name == static_cast<unsigned char>(short_name);
+    }
+
+    OptionResult::operator std::string_view() const
+    {
+        return raw.has_value() ? raw.value() : std::string_view{ };
     }
 
 
@@ -85,7 +90,7 @@ namespace cs::Args
         short_opts_ = ":"; // Leading ':' suppresses stderr and returns ':' on missing arg
         g_table.owner = this;
         g_table.c_options.clear();
-        g_table.id_to_spec_index.clear();
+        g_table.id_to_spec.clear();
 
         int next_long_only_id = 256; // Strictly above unsigned char range (0..255)
 
@@ -96,7 +101,7 @@ namespace cs::Args
                      ? static_cast<unsigned char>(spec.short_name)
                      : next_long_only_id++;
 
-            g_table.id_to_spec_index[id] = i;
+            g_table.id_to_spec[id] = i;
 
             if (spec.short_name != 0)
             {
@@ -125,7 +130,7 @@ namespace cs::Args
         prepared_ = true;
     }
 
-    std::optional<Args::OptionResult> Parser::fetch_next()
+    std::optional<OptionResult> Parser::fetch_next()
     {
         this->prepare();
 
@@ -155,31 +160,71 @@ namespace cs::Args
         }
 
         // -1 means all options have been processed
-        if (ch == -1)
+        if (ch < 0)
             return std::nullopt;
 
         OptionResult res;
-        res.short_name = ch;
+
+        if (prev_optind < argc_ && argv_[prev_optind] != nullptr)
+            res.raw = argv_[prev_optind];
 
         // Error cases: '?' = unknown option, ':' = missing required argument
         if (ch == '?' || ch == ':')
         {
+            res.status = ch == '?' ? Status::Unknown : Status::MissingValue;
+            res.short_name = optopt != 0 ? optopt : -1;
+
             if (prev_optind < argc_ && argv_[prev_optind] != nullptr)
-                res.value = std::string_view(argv_[prev_optind]);
+            {
+                if (std::string_view token(argv_[prev_optind]);
+                    token.starts_with("--"))
+                {
+                    token.remove_prefix(2);
+                    if (auto eq = token.find('='); eq != std::string_view::npos)
+                    {
+                        res.long_name = token.substr(0, eq);
+                        res.value = token.substr(eq + 1);
+                    }
+                    else res.long_name = token;
+                }
+                else if (optopt == 0 && token.starts_with("-"))
+                {
+                    token.remove_prefix(1);
+                    if (auto eq = token.find('='); eq != std::string_view::npos)
+                    {
+                        res.long_name = token.substr(0, eq);
+                        res.value = token.substr(eq + 1);
+                    }
+                    else res.long_name = token;
+                }
+                else if (ch == ':' && optopt != 0)
+                {
+                    if (auto it = g_table.id_to_spec.find(optopt); it != g_table.id_to_spec.end())
+                        if (!specs_[it->second].long_name.empty())
+                            res.long_name = specs_[it->second].long_name;
+                }
+            }
+
             return res;
         }
 
+        res.status = Status::Valid;
+        res.short_name = ch;
+
+        if (optarg != nullptr)
+            res.value = std::string_view(optarg);
+
         // Matched a registered option
-        auto it = g_table.id_to_spec_index.find(ch);
-        if (it != g_table.id_to_spec_index.end())
+        auto it = g_table.id_to_spec.find(ch);
+        if (it != g_table.id_to_spec.end())
         {
             const auto& spec = specs_[it->second];
             if (!spec.long_name.empty())
                 res.long_name = spec.long_name;
-        }
 
-        if (optarg != nullptr)
-            res.value = std::string_view(optarg);
+            if (spec.policy == Arg::Policy::Required)
+                res.status = res.value.has_value() ? Status::Valid : Status::MissingValue;
+        }
 
         return res;
     }

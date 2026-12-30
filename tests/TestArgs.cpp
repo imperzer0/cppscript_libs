@@ -31,17 +31,18 @@ struct ArgvContext
     char** data() noexcept { return argv.data(); }
 };
 
-static void test_empty_and_null_argv();
-static void test_program_name_only();
-static void test_short_options_and_bundling();
-static void test_long_options_and_equals_syntax();
-static void test_long_only_mode();
-static void test_long_only_option_without_short_char();
-static void test_optional_argument_policy();
-static void test_positional_permutation_and_double_dash();
-static void test_unknown_and_missing_value_errors();
-static void test_multiple_has_next_calls_and_parser_reassignment();
-static void test_range_based_for_loop_lvalue_and_rvalue();
+void test_empty_and_null_argv();
+void test_program_name_only();
+void test_short_options_and_bundling();
+void test_long_options_and_equals_syntax();
+void test_long_only_mode();
+void test_long_only_option_without_short_char();
+void test_optional_argument_policy();
+void test_positional_permutation_and_double_dash();
+void test_unknown_and_missing_value_errors();
+void test_multiple_has_next_calls_and_parser_reassignment();
+void test_range_based_for_loop_lvalue_and_rvalue();
+void test_option_result_string_conversion();
 
 
 int main()
@@ -61,6 +62,7 @@ int main()
     test_unknown_and_missing_value_errors();
     test_multiple_has_next_calls_and_parser_reassignment();
     test_range_based_for_loop_lvalue_and_rvalue();
+    test_option_result_string_conversion();
 
     std::cout << "\nAll tests passed!\n";
     return 0;
@@ -370,5 +372,133 @@ void test_range_based_for_loop_lvalue_and_rvalue()
         ++count;
     }
     assert(count == 1);
+    PRINT_SUCCESS;
+}
+
+void test_option_result_string_conversion()
+{
+    // 1. Valid options: short-only, long-only, short+long without value, short+long with value, long-only with value
+    {
+        ArgvContext ctx({
+            "./cppscript",
+            "-v",
+            "--dry-run",
+            "-f",
+            "-o",
+            "out.bin",
+            "--threads=8"
+        });
+
+        auto parser = Long(ctx.argc(), ctx.data())
+                      .add({'v'})
+                      .add({"dry-run"})
+                      .add({'f', "force"})
+                      .add({'o', "output", Arg::Policy::Required})
+                      .add({"threads", Arg::Policy::Required});
+
+        auto r_short_only = parser.next();
+        assert(std::string(r_short_only) == "-v");
+
+        auto r_long_only = parser.next();
+        assert(std::string(r_long_only) == "--dry-run");
+
+        auto r_both_flag = parser.next();
+        assert(std::string(r_both_flag) == "-f");
+
+        auto r_both_val = parser.next();
+        assert(std::string(r_both_val) == "-o");
+
+        auto r_long_val = parser.next();
+        assert(std::string(r_long_val) == "--threads=8");
+    }
+
+    // 2. Error results: unknown short, unknown long, unknown long with '=', missing value (short+long & long-only)
+    {
+        ArgvContext ctx({
+            "./cppscript",
+            "-x",
+            "--bogus",
+            "--bogus=42",
+            "--threads",
+            "-o",
+            "-o"
+        });
+
+        auto parser = Long(ctx.argc(), ctx.data())
+                      .add({'o', "output", Arg::Policy::Required})
+                      .add({"threads", Arg::Policy::Required});
+
+        auto r_unk_short = parser.next();
+        assert(r_unk_short.unknown());
+        assert(std::string(r_unk_short) == "-x");
+
+        auto r_unk_long = parser.next();
+        assert(r_unk_long.unknown());
+        assert(std::string(r_unk_long) == "--bogus");
+
+        auto r_unk_long_val = parser.next();
+        assert(r_unk_long_val.unknown());
+        assert(std::string(r_unk_long_val) == "--bogus=42");
+
+        auto r_false_positive = parser.next();
+        assert(!r_false_positive.missing_value());
+        assert(std::string(r_false_positive) == "--threads");
+        assert(r_false_positive.value.value() == "-o");
+
+        auto r_miss = parser.next();
+        assert(r_miss.missing_value());
+        assert(std::string(r_miss) == "-o");
+    }
+
+    // 3. Error results: unknown long only, unknown long only with '=', missing value long-only
+    {
+        ArgvContext ctx({
+            "./cppscript",
+            "-x",
+            "-bogus",
+            "-bogus=42",
+            "-threads",
+            "-out",
+            "-out"
+        });
+
+        auto parser = LongOnly(ctx.argc(), ctx.data())
+                      .add({"out", Arg::Policy::Required})
+                      .add({"threads", Arg::Policy::Required});
+
+        auto r_unk_short = parser.next();
+        assert(r_unk_short.unknown());
+        assert(r_unk_short.short_name == -1);
+        assert(r_unk_short.long_name == "x");
+        assert(std::string(r_unk_short) == "-x");
+
+        auto r_unk_long = parser.next();
+        assert(r_unk_long.unknown());
+        assert(std::string(r_unk_long) == "-bogus");
+
+        auto r_unk_long_val = parser.next();
+        assert(r_unk_long_val.unknown());
+        assert(std::string(r_unk_long_val) == "-bogus=42");
+
+        auto r_false_positive = parser.next();
+        assert(!r_false_positive.missing_value());
+        assert(std::string(r_false_positive) == "-threads");
+        assert(r_false_positive.value.value() == "-out");
+
+        auto r_miss = parser.next();
+        assert(r_miss.missing_value());
+        assert(std::string(r_miss) == "-out");
+
+        auto r_none = parser.next();
+        assert(!r_none);
+    }
+
+    // 3. Default / End sentinel result
+    {
+        OptionResult empty;
+        assert(!empty);
+        assert(std::string(empty).empty());
+    }
+
     PRINT_SUCCESS;
 }
