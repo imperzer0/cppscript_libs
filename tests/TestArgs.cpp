@@ -1,6 +1,7 @@
 //
 // Created by jim on 25 Dec 2026.
 //
+#undef NDEBUG
 
 #include <cppscript/Args.h>
 #include <cppscript/Manifest.h>

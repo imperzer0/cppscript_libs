@@ -2,6 +2,8 @@
 // Created by jim on 25 Dec 2026.
 //
 
+#undef NDEBUG
+
 #include <cppscript/Exec.h>
 #include <cppscript/Manifest.h>
 
@@ -42,14 +44,14 @@ static std::string read_all_and_close(int fd, bool is_stderr = false)
 }
 
 
-static void test_missing_file_throws();
-static void test_direct_terminal_output();
-static void test_exit_codes();
-static void test_capture_stdout_and_stderr();
-static void test_pass_input_string();
-static void test_pass_input_file_and_fd();
-static void test_custom_environment();
-static void test_signal_termination();
+void test_missing_file_throws();
+void test_direct_terminal_output();
+void test_exit_codes();
+void test_capture_stdout_and_stderr();
+void test_pass_input_string();
+void test_pass_input_file_and_fd();
+void test_custom_environment();
+void test_signal_termination();
 
 
 int main()

@@ -5,6 +5,8 @@
 // Created by jim on 25 Dec 2026.
 //
 
+#undef NDEBUG
+
 #include <cppscript/Env.h>
 #include <cppscript/Manifest.h>
 
@@ -28,11 +30,11 @@ static Environment run_parse(const std::vector<std::string>& raw_env)
 }
 
 
-static void test_error_on_empty_envp();
-static void test_key_value_and_repeated_keys();
-static void test_valueless_flags_mid_and_trailing();
-static void test_mixed_arguments_and_mutation();
-static void test_out_of_range_exception();
+void test_error_on_empty_envp();
+void test_key_value_and_repeated_keys();
+void test_valueless_flags_mid_and_trailing();
+void test_mixed_arguments_and_mutation();
+void test_out_of_range_exception();
 
 
 int main()

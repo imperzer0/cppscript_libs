@@ -1,4 +1,7 @@
 // Test if including headers more than once will break linking.
+
+#undef  NDEBUG
+
 #include <cppscript/Args.h>
 #include <cppscript/Env.h>
 #include <cppscript/Exec.h>
