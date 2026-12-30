@@ -4,35 +4,35 @@ Hash: SHA512
 Origin: GitHub-Pages-APT
 Label: APT-Repository
 Codename: stable
-Date: Tue, 29 Dec 2026 23:21:39 UTC
+Date: Wed, 30 Dec 2026 11:27:09 UTC
 Architectures: amd64
 Components: main
 Description: Automated GitHub Pages APT Repository
 MD5Sum:
- 323dac1c6470a1314fe6a3f5c7522094 501 main/binary-amd64/Packages
- 6b77566530db343cb692ae361575491f 366 main/binary-amd64/Packages.gz
+ b2eec3f9294f0c544e25ffe6e3734d77 501 main/binary-amd64/Packages
+ 4236f82aeb5d2006526ac19a5395d9ac 365 main/binary-amd64/Packages.gz
  ec39418b2471792a051c91df846e21dd 134 main/binary-amd64/Release
 SHA1:
- 3b7c3c7ecc4b4aa734c192ff55fbd6b187dde4ff 501 main/binary-amd64/Packages
- 310fe978d1b60d8a937e8c681977ff0a3170b1cd 366 main/binary-amd64/Packages.gz
+ cfc52fd495fd603ce163d3cd21150de48a19c59b 501 main/binary-amd64/Packages
+ dce0e029296358803c0275782a0ee951b7da3685 365 main/binary-amd64/Packages.gz
  78e6a5bf2a748dc2d733d87b43ab00d24741b5d6 134 main/binary-amd64/Release
 SHA256:
- 827a8b6d1ac78490021d9489dfd1dfedebe94a38691fb380aeb4e80409a4d9ba 501 main/binary-amd64/Packages
- e2aa08a5ad2fece132d5c05e33d11574dc8f982f75b0d94d8f87680af35f2d1e 366 main/binary-amd64/Packages.gz
+ 7fa57dd2a0552ed5bfb045cd2f48211fd0faac4a6f5c62d9bbc592e1f3362760 501 main/binary-amd64/Packages
+ e020e2417ae796b8fdfbf569edae4cd551296599c4dc568d46bee71efb830c53 365 main/binary-amd64/Packages.gz
  c13f2c7f2fad4ca3b31b94837d05244db822ba7646493c860d27de220607de47 134 main/binary-amd64/Release
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEELkhI94OeZlvBp5H7FGuCQx1ElXAFAms0QIMACgkQFGuCQx1E
-lXBQeQ//do+MIkUweVWH5JwiEhb2oFspKANh8YHJf6jIg6pvZbzn5u31l0V7bBXa
-QL/s/ZBTEsqjeATFeTljfo5Tn+Ys0fztf9qL3Fh5BCqD9z3/ugFQjaWbA9ADIw6k
-AFFcIkqdermRDHV7r2e57UCf0bCc+V8Sw6mFnuN5vx40ElaCkhOdLZO2SvtE3Ijb
-MaT/PGuJ0yiuZSch+3QPfh0HQ07fwdr7eD7xt+OKIu0tUGfY05WgAbi1kUqf7wvW
-BgUsg2IcJc5UaCB/8tJcrA5wGpX7Ts6AhgjxBsAF6y14utazKJkAgh07cxXQlIDM
-sCTOoAqO8Fb2PPpebJLVf4A6UftEWtW9Zc/igbV9Kh0g9467ss9djPeoZB317pL+
-luftfUYRumZs6OEH6HRjyFuhDANfWXP0dDGP1tGwUb824pd0J8vREqIIKpVtTwUx
-Dm67gQloS7aO2IIIjczwDChc97C46Is9sa1QbCROUn78wiAFu+HqFh7Z0LXe8j+B
-dbEUc614SRMqB65IzPloMducPIOUu+UfY0JX5rDUK5dtH18Mlh6FoFIM/MIeJlz/
-A8/gQxEh5vOKM7bOqVLZ+i5tWQWJc6L7RjNIyJxI7+JyKGeNTbUC4n2/UxK4x3xu
-Qc8fQoQxeOORRbsTgZ64NptyedGfe7zqDLP70aZwEjlnJrkY/fE=
-=AtVt
+iQIzBAEBCgAdFiEELkhI94OeZlvBp5H7FGuCQx1ElXAFAms06o0ACgkQFGuCQx1E
+lXDw9hAAoCHxI++3t6IrJU6mF4MT8DLVFpX5FWXQLSzP2q5Z1jTCG1ZLYn0OvQTq
+XySCdjN6DXhUzhNgC3BjUMCVrS4DgwKXyitD+nE5m2kIVtI5v8q8XQvEk+7sUuYb
+YQja5iJA94AhcV73+KKnG2ZX2iYYojxhspLCVktBtXfP8pg9e8XwyhglG8vldAd4
+uZt8QmUx+hw9LLPmn8w8kIIpAWHSt0n6wO7JoKCXh5R7GmK7PrXr7ImNTsH/u6M7
+A6fCKXXFo6sWUShAn9V53Aak46kkisDD0wJaDUofNoxcpY8pa7tOOcMyCXpGb8Be
+BT+nh5aaqe0Q4+2RmNPcrgbwYSRTdsHzvMUGgx+tqEhZ3zIx1lJEYLGRJlVM9AKh
+6rvEhGqwgTDwEIkwktVf5jsr8KoOa58pdi/85WYSp2BvAoXpwbln4NNPhKpRTLDb
+zDBxaa4upK9aNRtuSQ9G3siTj1u+fVlVHErd7frfOM4lpBd/3og3weoEoXI8uXVP
+RvJO3GCMLySrWkF52qtszzQUdxqvEGvgx+HqV+pZRHXCfK6Kp86QPHJsrpaj5jo9
+PgxiRwU8t+mSJsXsb4wFjVvzTdoSF1CSKY5V21ixhXV00NomOp+JOX1+CjC0OlFn
+DwtJMysg5O90Fp8gjJk948RmOICLLijjpyP+4HImLIRh2kAy1zg=
+=kD7O
 -----END PGP SIGNATURE-----
